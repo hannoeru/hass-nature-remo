@@ -66,6 +66,7 @@ async def async_setup_entry(
 class NatureRemoAC(NatureRemoBase, ClimateEntity):
     """Implementation of a Nature Remo E sensor."""
 
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _enable_turn_on_off_backwards_compatibility = False
 
     def __init__(
@@ -97,14 +98,9 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         return SUPPORT_FLAGS
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._current_temperature
-
-    @cached_property
-    def temperature_unit(self) -> str:
-        """Return the unit of measurement which this thermostat uses."""
-        return UnitOfTemperature.CELSIUS
 
     @property
     def min_temp(self) -> float:
@@ -123,10 +119,16 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         return max(temp_range)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         _LOGGER.debug("Current target temperature: %s", self._target_temperature)
         return self._target_temperature
+
+    # https://developers.home-assistant.io/blog/2026/10/08/climate-native-temperature
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        _attr_temperature_unit = _attr_native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def target_temperature_step(self) -> float:
