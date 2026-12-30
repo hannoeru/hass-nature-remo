@@ -184,14 +184,14 @@ def _device_info(device: dict[str, Any]) -> DeviceInfo:
     """Return registry info with the product name and the hardware serial separated."""
     firmware = device.get("firmware_version") or ""
     model = firmware.split("/", 1)[0] if firmware else "Nature Remo"
-    return {
-        "identifiers": {(DOMAIN, device["id"])},
-        "name": device["name"] or "Unknown Device",
-        "manufacturer": "Nature Remo",
-        "model": model,
-        "serial_number": device.get("serial_number"),
-        "sw_version": firmware or "Unknown Version",
-    }
+    return DeviceInfo(
+        identifiers={(DOMAIN, device["id"])},
+        name=device["name"] or "Unknown Device",
+        manufacturer="Nature Remo",
+        model=model,
+        serial_number=device.get("serial_number"),
+        sw_version=firmware or "Unknown Version",
+    )
 
 
 class NatureRemoBase(CoordinatorEntity):
