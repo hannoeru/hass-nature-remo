@@ -64,10 +64,6 @@ wheels = [
 name = "aiohasupervisor"
 version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
 dependencies = [
     { name = "aiohttp" },
     { name = "mashumaro" },
@@ -76,24 +72,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/bd/66/86c3f39f50cb123420f658cc5936461dcc862a0272ecc53d356e6eb28fa7/aiohasupervisor-0.8.1.tar.gz", hash = "sha256:493fac66cd7dae51c56635f58c0c98e10ac611b2082c4de6130f04f55cf93d99", size = 67388, upload-time = "2026-10-22T08:12:53.495Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cb/11/b0b9137e016b79224a58cae4e585a0cd09b88573ec88917d62a51f941983/aiohasupervisor-0.8.1-py3-none-any.whl", hash = "sha256:0f309a002c9027754c023dd01695a3ec03381f181261252eb529a648b1e035e5", size = 51183, upload-time = "2026-10-22T08:12:52.056Z" },
-]
-
-[[package]]
-name = "aiohasupervisor"
-version = "0.11.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
-]
-dependencies = [
-    { name = "aiohttp" },
-    { name = "mashumaro" },
-    { name = "orjson" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/8b/8c/9bf8847aa67e08fc89a570abf19895eac89d2bb66ac47924ba7526caf33b/aiohasupervisor-0.11.0.tar.gz", hash = "sha256:e53651e335c2a016aef53b633958415ecc60861b0a1464a756d20c891fa398f3", size = 75426, upload-time = "2026-11-10T18:34:03.117Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f9/da/6f2e383e39b4c7166a3a42fe76209dc44f9e885f31bb167815647293ebce/aiohasupervisor-0.11.0-py3-none-any.whl", hash = "sha256:7afdfe309f3a1204aee450160845dc79cbc145ad40a976c76b153adf60e00b44", size = 56242, upload-time = "2026-11-10T18:34:01.42Z" },
 ]
 
 [[package]]
@@ -1486,23 +1464,23 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 dependencies = [
-    { name = "acme" },
-    { name = "aiohttp" },
-    { name = "atomicwrites-homeassistant" },
-    { name = "attrs" },
-    { name = "ciso8601", version = "2.4.1", source = { registry = "https://pypi.org/simple" } },
-    { name = "cryptography" },
-    { name = "grpcio" },
-    { name = "icmplib" },
-    { name = "josepy" },
-    { name = "pycognito" },
-    { name = "pyjwt" },
-    { name = "requests" },
-    { name = "sentence-stream" },
-    { name = "snitun" },
-    { name = "voluptuous" },
-    { name = "webrtc-models" },
-    { name = "yarl" },
+    { name = "acme", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiohttp", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "atomicwrites-homeassistant", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "attrs", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "ciso8601", version = "2.4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "cryptography", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "grpcio", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "icmplib", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "josepy", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pycognito", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pyjwt", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "requests", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "sentence-stream", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "snitun", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "voluptuous", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "webrtc-models", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "yarl", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/80/9f/be99c6dd66dbe1ffb77f7f902915322c0147e393ee61cb3c1de6324f91f6/hass_nabucasa-2.9.1.tar.gz", hash = "sha256:41f640fbba4a82da2b7de68902af7d8fa631ff9a04008c901a8ad12dd3b68173", size = 154770, upload-time = "2026-11-30T09:14:29.828Z" }
 wheels = [
@@ -1529,7 +1507,7 @@ dev = [
     { name = "ruff" },
 ]
 ha-latest = [
-    { name = "pytest-homeassistant", version = "2026.12.4", source = { registry = "https://pypi.org/simple" }, extra = ["bluetooth"], marker = "extra == 'group-16-hass-nature-remo-ha-latest'" },
+    { name = "pytest-homeassistant", version = "2026.12.4", source = { registry = "https://pypi.org/simple" } },
 ]
 ha-minimum = [
     { name = "pytest-homeassistant", version = "2026.11.0", source = { registry = "https://pypi.org/simple" }, extra = ["bluetooth"], marker = "extra == 'group-16-hass-nature-remo-ha-minimum'" },
@@ -1549,7 +1527,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.17.5" },
 ]
-ha-latest = [{ name = "pytest-homeassistant", extras = ["bluetooth"], specifier = ">=2026.12.4" }]
+ha-latest = [{ name = "pytest-homeassistant", specifier = ">=2026.12.4" }]
 ha-minimum = [{ name = "pytest-homeassistant", extras = ["bluetooth"], specifier = "==2026.11.0" }]
 
 [[package]]
@@ -1639,58 +1617,58 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 dependencies = [
-    { name = "aiodns" },
-    { name = "aiogithubapi" },
-    { name = "aiohttp" },
-    { name = "aiohttp-asyncmdnsresolver" },
-    { name = "aiohttp-cors" },
-    { name = "aiohttp-fast-zlib" },
-    { name = "aiozoneinfo" },
-    { name = "annotatedyaml" },
-    { name = "astral" },
-    { name = "async-interrupt" },
-    { name = "atomicwrites-homeassistant" },
-    { name = "attrs" },
-    { name = "audioop-lts" },
-    { name = "awesomeversion" },
-    { name = "bcrypt" },
-    { name = "certifi" },
-    { name = "ciso8601", version = "2.4.1", source = { registry = "https://pypi.org/simple" } },
-    { name = "cronsim", version = "2.8", source = { registry = "https://pypi.org/simple" } },
-    { name = "cryptography" },
-    { name = "fnv-hash-fast" },
-    { name = "hass-nabucasa", version = "2.9.1", source = { registry = "https://pypi.org/simple" } },
-    { name = "home-assistant-bluetooth" },
-    { name = "httpx2" },
-    { name = "ifaddr" },
-    { name = "jinja2" },
-    { name = "lru-dict" },
-    { name = "meteorjson" },
-    { name = "meteorjson-orjson" },
-    { name = "orjson" },
-    { name = "packaging" },
-    { name = "pillow" },
-    { name = "probatio" },
-    { name = "propcache" },
-    { name = "psutil-home-assistant" },
-    { name = "pyjwt" },
-    { name = "pyopenssl" },
-    { name = "pyserial" },
-    { name = "python-slugify", version = "9.2.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "pyyaml" },
-    { name = "requests" },
-    { name = "securetar" },
-    { name = "sqlalchemy", version = "2.1.9", source = { registry = "https://pypi.org/simple" } },
-    { name = "standard-aifc" },
-    { name = "standard-telnetlib" },
-    { name = "truststore" },
-    { name = "typing-extensions" },
-    { name = "ulid-transform" },
-    { name = "urllib3" },
-    { name = "uv", version = "0.13.8", source = { registry = "https://pypi.org/simple" } },
-    { name = "webrtc-models" },
-    { name = "yarl" },
-    { name = "zeroconf", version = "0.154.0", source = { registry = "https://pypi.org/simple" } },
+    { name = "aiodns", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiogithubapi", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiohttp", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiohttp-asyncmdnsresolver", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiohttp-cors", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiohttp-fast-zlib", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "aiozoneinfo", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "annotatedyaml", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "astral", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "async-interrupt", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "atomicwrites-homeassistant", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "attrs", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "audioop-lts", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "awesomeversion", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "bcrypt", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "certifi", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "ciso8601", version = "2.4.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "cronsim", version = "2.8", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "cryptography", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "fnv-hash-fast", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "hass-nabucasa", version = "2.9.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "home-assistant-bluetooth", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "httpx2", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "ifaddr", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "jinja2", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "lru-dict", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "meteorjson", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "meteorjson-orjson", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "orjson", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "packaging", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pillow", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "probatio", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "propcache", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "psutil-home-assistant", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pyjwt", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pyopenssl", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pyserial", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "python-slugify", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "pyyaml", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "requests", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "securetar", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "sqlalchemy", version = "2.1.9", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "standard-aifc", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "standard-telnetlib", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "truststore", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "typing-extensions", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "ulid-transform", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "urllib3", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "uv", version = "0.13.8", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "webrtc-models", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "yarl", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
+    { name = "zeroconf", version = "0.154.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/93/68/52b2284bf2e337356bb52f2856b7e36c25e3701680999a95468c639964e7/homeassistant-2026.12.4.tar.gz", hash = "sha256:6ed33630357e11c541640d67f3863630c590ed50b50cd96a99a0b43df4e5f435", size = 46047407, upload-time = "2026-12-28T20:09:32.701Z" }
 wheels = [
@@ -2170,7 +2148,7 @@ name = "meteorjson-orjson"
 version = "0.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "meteorjson" },
+    { name = "meteorjson", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/52/89/a95b8da0b21bb1987bd553984fa083ed4eeae6e4e3e67e715b6c348eea77/meteorjson_orjson-0.1.0.tar.gz", hash = "sha256:b43973a9496bf1c36de33bd3a065e1031f2fc6e3c6779024d774e8c3ba02a652", size = 1594, upload-time = "2026-12-09T16:30:04.871Z" }
 wheels = [
@@ -3017,7 +2995,7 @@ wheels = [
 
 [package.optional-dependencies]
 bluetooth = [
-    { name = "aiohasupervisor", version = "0.8.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "aiohasupervisor" },
     { name = "aiousbwatcher" },
     { name = "bluetooth-adapters" },
     { name = "bluetooth-auto-recovery" },
@@ -3055,14 +3033,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f0/4c/31b19132486f5cc459da89dab84b533436c57badff981d53dab789ce8c7d/pytest_homeassistant-2026.12.4.tar.gz", hash = "sha256:68cce7bee80befac24d1e8a0f6c475a9f7613ebd7a65d3a3b1076f8fd06a650e", size = 133512, upload-time = "2026-12-28T20:09:40.508Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/da/2c/2492c723d0d52bf02dbae0c1d983765cd5c957b9446c32da86d418fd9970/pytest_homeassistant-2026.12.4-py3-none-any.whl", hash = "sha256:d2042342f4b7cfacf0dd431efdc35356030e54962cb43cae4dcbde6f58a9819b", size = 182135, upload-time = "2026-12-28T20:09:28.895Z" },
-]
-
-[package.optional-dependencies]
-bluetooth = [
-    { name = "aiohasupervisor", version = "0.11.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "aiousbwatcher" },
-    { name = "bluetooth-data-tools" },
-    { name = "serialx" },
 ]
 
 [[package]]
@@ -3129,7 +3099,7 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 dependencies = [
-    { name = "text-unidecode" },
+    { name = "text-unidecode", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5a/e6/8527e71118340258eb7e81def3f4377924528eda1e1be70fad008a31b70f/python_slugify-9.2.0.tar.gz", hash = "sha256:cee32948083476013804de1667724fb1362dacb71e47b1d5d92adf8db6ee3298", size = 69018, upload-time = "2026-11-16T19:48:49.12Z" }
 wheels = [
@@ -3483,7 +3453,7 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 dependencies = [
-    { name = "typing-extensions" },
+    { name = "typing-extensions", marker = "extra == 'group-16-hass-nature-remo-ha-latest' or extra != 'group-16-hass-nature-remo-ha-minimum'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3f/69/b87a540f6888ebc1f63a6e6138e8dc0827331a9be7c5eb15e3bd40a76281/sqlalchemy-2.1.9.tar.gz", hash = "sha256:d700a8b2edfb26282a470333d6bc4a454c4acda4d201a3bea7b72fa76c217d28", size = 10657094, upload-time = "2026-11-16T21:01:00.284Z" }
 wheels = [

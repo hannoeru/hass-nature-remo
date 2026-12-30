@@ -31,7 +31,7 @@ This installs the development tools and the latest Home Assistant release that `
 - `ha-minimum` is the minimum version. It must match `hacs.json`, the `homeassistant` dependency in `pyproject.toml`, and `README.md`. `tests/test_minimum_version.py` checks that they match.
 - `ha-latest` is the latest release. `uv sync` installs it by default.
 
-Both groups install [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which Home Assistant publishes with each release. `uv.lock` pins every dependency of both groups. The `bluetooth` extra pins the `habluetooth` release that the plugin's fixtures patch.
+Both groups install [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which Home Assistant publishes with each release. `uv.lock` pins every dependency of both groups. In `ha-minimum`, the `bluetooth` extra pins the `habluetooth` release that the plugin's fixtures patch. Later plugin releases pin it without the extra.
 
 To move `ha-latest` to a newer release, run `uv lock --upgrade`. To raise the minimum, change the version in all four places, then run `uv lock`.
 

@@ -228,14 +228,14 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         self._remo_mode = ac_settings["mode"]
         try:
             self._target_temperature = float(ac_settings["temp"])
-            self._last_target_temperature[self._remo_mode] = ac_settings["temp"]  # type: ignore[assignment]
+            self._last_target_temperature[self._remo_mode] = ac_settings["temp"]
         except KeyError, ValueError:
             self._target_temperature = None
 
         if ac_settings["button"] == MODE_HA_TO_REMO[HVACMode.OFF]:
             self._hvac_mode = HVACMode.OFF
         else:
-            self._hvac_mode = MODE_REMO_TO_HA[self._remo_mode]  # type: ignore[index]
+            self._hvac_mode = MODE_REMO_TO_HA[self._remo_mode]
 
         self._fan_mode = ac_settings["vol"] or None
         self._swing_mode = ac_settings["dir"] or None
@@ -264,4 +264,4 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
 
     def _current_mode_temp_range(self) -> list[float]:
         temp_range = self._modes[self._remo_mode]["temp"]
-        return list(map(float, filter(None, temp_range)))  # type: ignore[arg-type]
+        return list(map(float, filter(None, temp_range)))

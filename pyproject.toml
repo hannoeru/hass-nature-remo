@@ -21,7 +21,7 @@ ha-minimum = [
     "pytest-homeassistant[bluetooth]==2026.11.0",
 ]
 ha-latest = [
-    "pytest-homeassistant[bluetooth]>=2026.12.4",
+    "pytest-homeassistant>=2026.12.4",
 ]
 
 [tool.uv]
