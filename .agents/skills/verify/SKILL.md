@@ -52,7 +52,7 @@ Then run the same tests on a newer Home Assistant release:
 scripts/test-current-ha.sh
 ```
 
-The locked environment tests the minimum version in `hacs.json`, which does not log deprecations added later. This script uses [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which replaces `pytest-homeassistant-custom-component` from Home Assistant 2026.11. Change the version in the script to test another release. `tests/harness/plugin.py` imports the helpers from whichever plugin is installed.
+The locked environment tests the minimum version in `hacs.json`, which does not log deprecations added later. This script uses [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which replaces `pytest-homeassistant-custom-component` from Home Assistant 2026.11. To test another release, change the version in the script and move the `--exclude-newer` date past that release. The date stops a newer indirect dependency from breaking the run. `-p no:respx` lets Home Assistant install its `httpx` alias before `respx` imports `httpx`. `tests/harness/plugin.py` imports the helpers from whichever plugin is installed.
 
 ## 4. Home Assistant harness
 
