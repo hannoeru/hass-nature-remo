@@ -47,6 +47,9 @@ jobs:
       - name: Pytest
         run: uv run pytest
 
+      - name: Pytest on current Home Assistant
+        run: scripts/test-current-ha.sh
+
   hassfest:
     name: Hassfest validation
     runs-on: ubuntu-latest

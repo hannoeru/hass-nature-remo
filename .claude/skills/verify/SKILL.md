@@ -46,6 +46,14 @@ uv run pytest
 
 Pytest includes the unit tests and the Home Assistant harness. The harness plugin is installed as a pytest entry point, so it is active for the whole suite. `asyncio_mode` is `auto` in `pyproject.toml` because that plugin's fixtures are async.
 
+Then run the same tests on a newer Home Assistant release:
+
+```sh
+scripts/test-current-ha.sh
+```
+
+The locked environment tests the minimum version in `hacs.json`, which does not log deprecations added later. This script uses [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which replaces `pytest-homeassistant-custom-component` from Home Assistant 2026.11. Change the version in the script to test another release. `tests/harness/plugin.py` imports the helpers from whichever plugin is installed.
+
 ## 4. Home Assistant harness
 
 `tests/harness/test_setup.py` loads `custom_components/nature_remo` inside a real Home Assistant core test instance. It does not talk to Nature Remo's cloud. `aioclient_mock` answers:
@@ -80,7 +88,7 @@ To cover a new API response, add or override the payload, register it on `aiocli
 scripts/verify.sh
 ```
 
-The script syncs dependencies, then runs ruff, mypy, and pytest. Use it before opening or merging a change.
+The script syncs dependencies, then runs ruff, mypy, pytest, and `scripts/test-current-ha.sh`. Use it before opening or merging a change.
 
 ## When a check fails
 
