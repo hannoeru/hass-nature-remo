@@ -16,8 +16,14 @@ permissions:
 
 jobs:
   tests:
-    name: Tests and static checks
+    name: Tests and static checks (${{ matrix.home-assistant }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        home-assistant:
+          - ha-minimum
+          - ha-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -33,22 +39,19 @@ jobs:
           python-version: '3.14'
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --locked --no-default-groups --group dev --group ${{ matrix.home-assistant }}
 
       - name: Ruff check
-        run: uv run ruff check
+        run: uv run --no-sync ruff check
 
       - name: Ruff format check
-        run: uv run ruff format --check
+        run: uv run --no-sync ruff format --check
 
       - name: Mypy
-        run: uv run mypy -p custom_components.nature_remo
+        run: uv run --no-sync mypy -p custom_components.nature_remo
 
       - name: Pytest
-        run: uv run pytest
-
-      - name: Pytest on current Home Assistant
-        run: scripts/test-current-ha.sh
+        run: uv run --no-sync pytest
 
   hassfest:
     name: Hassfest validation

@@ -124,12 +124,6 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         _LOGGER.debug("Current target temperature: %s", self._target_temperature)
         return self._target_temperature
 
-    # https://developers.home-assistant.io/blog/2026/10/08/climate-native-temperature
-    if not hasattr(ClimateEntity, "native_temperature_unit"):
-        _attr_temperature_unit = _attr_native_temperature_unit
-        current_temperature = native_current_temperature
-        target_temperature = native_target_temperature
-
     @property
     def target_temperature_step(self) -> float:
         """Return the supported step of target temperature."""

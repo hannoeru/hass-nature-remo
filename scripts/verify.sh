@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Prove the Nature Remo integration the way CI and a Home Assistant user would.
+# Prove the Nature Remo integration on the minimum and the latest Home Assistant.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-uv sync --dev
-uv run ruff check
-uv run ruff format --check
-uv run mypy -p custom_components.nature_remo
-uv run pytest
-scripts/test-current-ha.sh
+for group in ha-minimum ha-latest; do
+  echo "== $group"
+  uv sync --locked --no-default-groups --group dev --group "$group"
+  uv run --no-sync ruff check
+  uv run --no-sync ruff format --check
+  uv run --no-sync mypy -p custom_components.nature_remo
+  uv run --no-sync pytest
+done

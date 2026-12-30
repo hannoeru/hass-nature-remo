@@ -4,18 +4,16 @@ import sys
 import warnings
 
 import pytest
-from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import CONF_ACCESS_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nature_remo import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
 from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL, sample_appliances_and_devices
-from tests.harness.plugin import MockConfigEntry
 
 ENTITY_ID = "climate.living_room_nature_remo_living_ac"
 SETTINGS_URL = f"{APPLIANCES_URL}/appliance-ac/aircon_settings"
-EXPOSES_UNIT = hasattr(ClimateEntity, "native_temperature_unit")
 
 
 @pytest.mark.parametrize(
@@ -59,7 +57,7 @@ async def test_climate_uses_celsius_without_deprecated_members(
         state = hass.states.get(ENTITY_ID)
         assert state is not None
         assert state.state == "cool"
-        assert state.attributes.get("temperature_unit") == (unit if EXPOSES_UNIT else None)
+        assert state.attributes["temperature_unit"] == unit
         assert state.attributes["current_temperature"] == current
         assert state.attributes["temperature"] == target
         assert state.attributes["min_temp"] == low
