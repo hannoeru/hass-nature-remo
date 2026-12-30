@@ -7,11 +7,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Load this repository as a custom integration."""
-
-
 @pytest.fixture
 def hass_config_dir(tmp_path: Path) -> str:
     """Point Home Assistant at a config dir that contains this integration."""

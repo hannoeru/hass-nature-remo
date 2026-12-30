@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14.2"
 dependencies = [
-    "homeassistant>=2026.10.4",
+    "homeassistant>=2026.11.0",
     "voluptuous>=0.16.0",
 ]
 
@@ -15,15 +15,29 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
-    "pytest-homeassistant-custom-component==0.13.375",
     "ruff>=0.17.5",
 ]
+ha-minimum = [
+    "pytest-homeassistant[bluetooth]==2026.11.0",
+]
+ha-latest = [
+    "pytest-homeassistant>=2026.12.4",
+]
 
+[tool.uv]
+default-groups = ["dev", "ha-latest"]
+conflicts = [
+    [
+        { group = "ha-minimum" },
+        { group = "ha-latest" },
+    ],
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py314"
 
 [tool.pytest.ini_options]
+addopts = "-p no:respx"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

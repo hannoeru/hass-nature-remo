@@ -51,7 +51,7 @@ For Nature Remo E and E Lite:
 
 ## Compatibility and testing status
 
-- Compatibility target: **Home Assistant Core 2026.10.1**
+- Minimum version: **Home Assistant Core 2026.11.0**
 - Energy sensor features, including cumulative consumed and returned energy, have been tested against real hardware
 - Air conditioner, switch, light, and TV entities are unit-tested but were not verified against physical devices in this update
 
@@ -177,7 +177,7 @@ uv sync --dev
 scripts/verify.sh
 ```
 
-That command installs dependencies, then runs ruff, mypy, and pytest. Pytest includes `tests/harness`, which loads the integration in Home Assistant with mocked Nature Remo API responses. Agents should follow `.agents/skills/verify/SKILL.md` (the same text is in `.claude/skills/verify/SKILL.md`).
+That command runs ruff, mypy, and pytest on the minimum Home Assistant version, then on the latest release in `uv.lock`. Pytest includes `tests/harness`, which loads the integration in Home Assistant with mocked Nature Remo API responses. Agents should follow `.agents/skills/verify/SKILL.md` (the same text is in `.claude/skills/verify/SKILL.md`).
 
 The individual checks are:
 

@@ -32,10 +32,10 @@ def test_device_info_separates_model_and_serial() -> None:
     sensor = NatureRemoTemperatureSensor(FakeCoordinator({"devices": {}}), device)  # type: ignore[arg-type]
     info = sensor.device_info
     assert info is not None
-    assert info["model"] == "Remo"
-    assert info["serial_number"] == "SN-1"
-    assert info["sw_version"] == "Remo/1.2.3"
-    assert info["identifiers"] == {("nature_remo", "device-1")}
+    assert info.model == "Remo"
+    assert info.serial_number == "SN-1"
+    assert info.sw_version == "Remo/1.2.3"
+    assert info.identifiers == {("nature_remo", "device-1")}
 
     appliance = {"id": "appliance-1", "nickname": "Meter", "device": device}
     power = NatureRemoE(FakeCoordinator({"appliances": {}}), appliance)  # type: ignore[arg-type]
@@ -45,10 +45,10 @@ def test_device_info_separates_model_and_serial() -> None:
     bare = NatureRemoTemperatureSensor(FakeCoordinator({"devices": {}}), unnamed)  # type: ignore[arg-type]
     bare_info = bare.device_info
     assert bare_info is not None
-    assert bare_info["model"] == "Nature Remo"
-    assert bare_info["name"] == "Unknown Device"
-    assert bare_info["serial_number"] is None
-    assert bare_info["sw_version"] == "Unknown Version"
+    assert bare_info.model == "Nature Remo"
+    assert bare_info.name == "Unknown Device"
+    assert bare_info.serial_number is None
+    assert bare_info.sw_version == "Unknown Version"
 
 
 def test_temperature_sensor_unavailable_when_device_disappears() -> None:

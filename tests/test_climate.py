@@ -67,7 +67,7 @@ def test_climate_update_uses_device_temperature_when_present() -> None:
         {"newest_events": {"te": {"val": 23.5}}},
     )
 
-    assert entity.current_temperature == 23.5
+    assert entity.native_current_temperature == 23.5
 
 
 def test_climate_update_handles_missing_device_temperature() -> None:
@@ -84,7 +84,7 @@ def test_climate_update_handles_missing_device_temperature() -> None:
         {"newest_events": {}},
     )
 
-    assert entity.current_temperature is None
+    assert entity.native_current_temperature is None
     assert entity.hvac_mode == HVACMode.COOL
 
 
@@ -120,7 +120,7 @@ def test_climate_reads_room_temperature_when_created() -> None:
         {CONF_COOL_TEMP: 28, CONF_HEAT_TEMP: 20},
     )
 
-    assert entity.current_temperature == 24.0
+    assert entity.native_current_temperature == 24.0
 
 
 def test_set_temperature_accepts_half_degrees(caplog: Any) -> None:

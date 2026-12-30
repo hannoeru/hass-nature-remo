@@ -26,7 +26,22 @@ Requires Python 3.14.2 or newer and [uv](https://docs.astral.sh/uv/).
 uv sync --dev
 ```
 
-This installs Home Assistant, the integration's runtime dependencies, and `pytest-homeassistant-custom-component` from the dev group in `pyproject.toml`. That plugin is pinned to the release that tracks the Home Assistant version in `hacs.json` (currently 2026.10.4, plugin 0.13.375). Move the pin and Home Assistant together; a newer plugin requires a newer Home Assistant. pytest stays at 9.0.3 because that plugin release requires it.
+This installs the development tools and the latest Home Assistant release that `uv.lock` holds. `pyproject.toml` has two dependency groups that select a Home Assistant release:
+
+- `ha-minimum` is the minimum version. It must match `hacs.json`, the `homeassistant` dependency in `pyproject.toml`, and `README.md`. `tests/test_minimum_version.py` checks that they match.
+- `ha-latest` is the latest release. `uv sync` installs it by default.
+
+Both groups install [`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/), which Home Assistant publishes with each release. `uv.lock` pins every dependency of both groups. In `ha-minimum`, the `bluetooth` extra pins the `habluetooth` release that the plugin's fixtures patch. Later plugin releases pin it without the extra.
+
+To move `ha-latest` to a newer release, run `uv lock --upgrade`. To raise the minimum, change the version in all four places, then run `uv lock`.
+
+To install the minimum version, select its group:
+
+```sh
+uv sync --no-default-groups --group dev --group ha-minimum
+```
+
+Add `--no-sync` to `uv run` after that command. Without it, `uv run` installs `ha-latest` again.
 
 ## 2. Lint and type-check
 
@@ -45,6 +60,8 @@ uv run pytest
 ```
 
 Pytest includes the unit tests and the Home Assistant harness. The harness plugin is installed as a pytest entry point, so it is active for the whole suite. `asyncio_mode` is `auto` in `pyproject.toml` because that plugin's fixtures are async.
+
+`addopts` contains `-p no:respx` so that Home Assistant can install its `httpx` alias before `respx` imports `httpx`.
 
 ## 4. Home Assistant harness
 
@@ -80,7 +97,7 @@ To cover a new API response, add or override the payload, register it on `aiocli
 scripts/verify.sh
 ```
 
-The script syncs dependencies, then runs ruff, mypy, and pytest. Use it before opening or merging a change.
+The script runs ruff, mypy, and pytest on `ha-minimum`, then on `ha-latest`. CI runs the same checks for both groups. Use it before opening or merging a change.
 
 ## When a check fails
 

@@ -66,6 +66,7 @@ async def async_setup_entry(
 class NatureRemoAC(NatureRemoBase, ClimateEntity):
     """Implementation of a Nature Remo E sensor."""
 
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _enable_turn_on_off_backwards_compatibility = False
 
     def __init__(
@@ -97,14 +98,9 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         return SUPPORT_FLAGS
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._current_temperature
-
-    @cached_property
-    def temperature_unit(self) -> str:
-        """Return the unit of measurement which this thermostat uses."""
-        return UnitOfTemperature.CELSIUS
 
     @property
     def min_temp(self) -> float:
@@ -123,7 +119,7 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         return max(temp_range)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         _LOGGER.debug("Current target temperature: %s", self._target_temperature)
         return self._target_temperature
@@ -232,14 +228,14 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         self._remo_mode = ac_settings["mode"]
         try:
             self._target_temperature = float(ac_settings["temp"])
-            self._last_target_temperature[self._remo_mode] = ac_settings["temp"]  # type: ignore[assignment]
+            self._last_target_temperature[self._remo_mode] = ac_settings["temp"]
         except KeyError, ValueError:
             self._target_temperature = None
 
         if ac_settings["button"] == MODE_HA_TO_REMO[HVACMode.OFF]:
             self._hvac_mode = HVACMode.OFF
         else:
-            self._hvac_mode = MODE_REMO_TO_HA[self._remo_mode]  # type: ignore[index]
+            self._hvac_mode = MODE_REMO_TO_HA[self._remo_mode]
 
         self._fan_mode = ac_settings["vol"] or None
         self._swing_mode = ac_settings["dir"] or None
@@ -268,4 +264,4 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
 
     def _current_mode_temp_range(self) -> list[float]:
         temp_range = self._modes[self._remo_mode]["temp"]
-        return list(map(float, filter(None, temp_range)))  # type: ignore[arg-type]
+        return list(map(float, filter(None, temp_range)))
