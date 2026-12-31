@@ -44,6 +44,7 @@ class AirConditionerMode:
     temperatures: tuple[str, ...]
     fan_modes: tuple[str, ...]
     swing_modes: tuple[str, ...]
+    horizontal_swing_modes: tuple[str, ...]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -55,6 +56,7 @@ class AirConditionerSettings:
     temperature: str | None
     fan_mode: str | None
     swing_mode: str | None
+    horizontal_swing_mode: str | None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -211,6 +213,7 @@ def parse_ac_settings(raw: Any, modes: Mapping[str, AirConditionerMode]) -> AirC
         temperature=temperature,
         fan_mode=raw.get("vol") or None,
         swing_mode=raw.get("dir") or None,
+        horizontal_swing_mode=raw.get("dirh") or None,
     )
 
 
@@ -264,6 +267,7 @@ def _parse_ac_mode(raw: Any) -> AirConditionerMode:
         temperatures=temperatures,
         fan_modes=_options(raw.get("vol")),
         swing_modes=_options(raw.get("dir")),
+        horizontal_swing_modes=_options(raw.get("dirh")),
     )
 
 
