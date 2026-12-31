@@ -13,7 +13,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DEFAULT_COOL_TEMP, DEFAULT_HEAT_TEMP
 from .coordinator import NatureRemoConfigEntry, NatureRemoCoordinator
-from .entity import NatureRemoApplianceEntity
+from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
 from .models import AirConditioner, AirConditionerMode, parse_ac_settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,10 +37,14 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Nature Remo air conditioners."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        NatureRemoAC(coordinator, appliance)
-        for appliance in coordinator.data.appliances.values()
-        if isinstance(appliance, AirConditioner)
+    async_add_discovered_entities(
+        entry,
+        async_add_entities,
+        lambda data: (
+            NatureRemoAC(coordinator, appliance)
+            for appliance in data.appliances.values()
+            if isinstance(appliance, AirConditioner)
+        ),
     )
 
 

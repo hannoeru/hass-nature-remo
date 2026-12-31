@@ -6,11 +6,20 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import NatureRemoAPI, NatureRemoRateLimitError
 from .const import DOMAIN, UPDATE_INTERVAL
-from .models import Appliance, NatureRemoData, parse_all, parse_appliance, parse_device
+from .models import (
+    Appliance,
+    NatureRemoData,
+    find_ids,
+    parse_all,
+    parse_appliance,
+    parse_device,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,7 +54,9 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
         data = NatureRemoData(
             appliances=parse_all(appliances, parse_appliance, malformed),
             devices=parse_all(devices, parse_device, malformed),
+            ids=find_ids([*appliances, *devices]),
         )
+        self._async_remove_stale(data)
         for item_id in malformed.keys() - self._malformed:
             _LOGGER.warning(
                 "Skipping Nature Remo item %s, because its data is not as expected: %r",
@@ -67,6 +78,19 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
         if not isinstance(items, list):
             raise UpdateFailed(f"Nature Remo did not return a list for {path}")
         return items
+
+    @callback
+    def _async_remove_stale(self, data: NatureRemoData) -> None:
+        """Remove the entities and devices of items that left the account."""
+        entry_id = self.config_entry.entry_id
+        entity_registry = er.async_get(self.hass)
+        for entity in er.async_entries_for_config_entry(entity_registry, entry_id):
+            if not data.has_source_of(entity.unique_id):
+                entity_registry.async_remove(entity.entity_id)
+        device_registry = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(device_registry, entry_id):
+            if not any(data.has_source_of(item_id) for _, item_id in device.identifiers):
+                device_registry.async_remove_device(device.id)
 
     @callback
     def async_update_appliance(self, appliance: Appliance) -> None:

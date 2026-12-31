@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .coordinator import NatureRemoConfigEntry
-from .entity import NatureRemoApplianceEntity
+from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
 from .models import InfraredAppliance
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,10 +29,14 @@ async def async_setup_entry(
 ) -> None:
     """Set up Nature Remo generic IR switches."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        NatureRemoSwitch(coordinator, appliance)
-        for appliance in coordinator.data.appliances.values()
-        if isinstance(appliance, InfraredAppliance) and _has_switch_signal(appliance)
+    async_add_discovered_entities(
+        entry,
+        async_add_entities,
+        lambda data: (
+            NatureRemoSwitch(coordinator, appliance)
+            for appliance in data.appliances.values()
+            if isinstance(appliance, InfraredAppliance) and _has_switch_signal(appliance)
+        ),
     )
 
 

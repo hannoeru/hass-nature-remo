@@ -1,5 +1,6 @@
 """Load Nature Remo in Home Assistant against a mocked cloud API."""
 
+import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, State
 from pytest_homeassistant.common import mock_restore_cache
@@ -29,7 +30,7 @@ async def test_config_entry_creates_user_visible_entities(
     assert _state(hass, "sensor.meter_nature_remo_meter_energy_consumed") == "100.0"
     assert _state(hass, "switch.living_room_nature_remo_fan") == "off"
     assert _state(hass, "light.living_room_nature_remo_ceiling") == "on"
-    assert _state(hass, "media_player.living_room_nature_remo_tv") == "off"
+    assert _state(hass, "media_player.living_room_nature_remo_tv") == "unknown"
     assert _state(hass, "sensor.hall_nature_remo_hall_temperature") == "21.5"
     assert _state(hass, "sensor.hall_nature_remo_hall_humidity") == "48"
     assert _state(hass, "sensor.hall_nature_remo_hall_illuminance") == "120"
@@ -49,6 +50,21 @@ async def test_config_entry_creates_user_visible_entities(
     assert entry.state is ConfigEntryState.NOT_LOADED
     climate_after = hass.states.get("climate.living_room_nature_remo_living_ac")
     assert climate_after is None or climate_after.state == "unavailable"
+
+
+@pytest.mark.parametrize(
+    ("stored", "restored"),
+    [("idle", "idle"), ("playing", "playing"), ("off", "off"), ("unavailable", "unknown")],
+)
+async def test_tv_restores_the_assumed_state(
+    hass: HomeAssistant, cloud: Cloud, stored: str, restored: str
+) -> None:
+    """The power button toggles, so a wrong state would turn the TV the wrong way."""
+    mock_restore_cache(hass, [State("media_player.living_room_nature_remo_tv", stored)])
+
+    await cloud.setup()
+
+    assert _state(hass, "media_player.living_room_nature_remo_tv") == restored
 
 
 async def test_switch_restores_the_assumed_on_state(hass: HomeAssistant, cloud: Cloud) -> None:

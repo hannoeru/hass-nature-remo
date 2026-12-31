@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import NatureRemoConfigEntry
-from .entity import NatureRemoApplianceEntity
+from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
 from .models import Light, parse_light_state
 
 _LOGGER = logging.getLogger(__name__)
@@ -31,10 +31,14 @@ async def async_setup_entry(
 ) -> None:
     """Set up Nature Remo light appliances."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        NatureRemoLight(coordinator, appliance)
-        for appliance in coordinator.data.appliances.values()
-        if isinstance(appliance, Light)
+    async_add_discovered_entities(
+        entry,
+        async_add_entities,
+        lambda data: (
+            NatureRemoLight(coordinator, appliance)
+            for appliance in data.appliances.values()
+            if isinstance(appliance, Light)
+        ),
     )
 
 
