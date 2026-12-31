@@ -47,6 +47,7 @@ async def async_setup_entry(
 class NatureRemoLight(NatureRemoApplianceEntity[Light], LightEntity):
     """Representation of a Nature Remo light appliance."""
 
+    _attr_name = None
     _attr_assumed_state = True
     _attr_color_mode = ColorMode.ONOFF
 

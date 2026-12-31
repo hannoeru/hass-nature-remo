@@ -69,6 +69,20 @@ The integration polls Nature Remo every 60 seconds with two requests. Nature Rem
 
 When Nature Remo reports that the limit is reached, the entities become unavailable until the limit resets. This takes at most 5 minutes.
 
+## Devices and names
+
+Each Nature Remo is a device with its room sensors. Each appliance is its own device, connected through its Nature Remo. An appliance device starts in the area of its Nature Remo, and you can move it.
+
+Names come from the Nature Remo app. An air conditioner that you named `Living AC` is `Living AC` in Home Assistant, and the temperature of a Nature Remo that you named `Hall` is `Hall Temperature`.
+
+### Update from version 0.7 or earlier
+
+Before, the entities of an appliance belonged to the device of its Nature Remo, and every name contained `Nature Remo`.
+
+- **Entity IDs do not change.** Dashboards, automations, and history that use entity IDs keep working. Names that you set yourself also stay.
+- **Displayed names change**, for example from `Living Room Nature Remo Living AC` to `Living AC`. Check voice assistants, and templates that use names.
+- **Appliances move to new devices.** Check automations, scripts, and scenes that target the device of a Nature Remo. Select the appliance device or its entity instead.
+
 ## Added and removed appliances
 
 An appliance or Nature Remo that you add in the Nature Remo app appears after the next poll. One that you delete there is removed from Home Assistant. If it comes back, Home Assistant restores its entity ID, name, and area.

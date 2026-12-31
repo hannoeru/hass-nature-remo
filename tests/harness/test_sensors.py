@@ -6,8 +6,8 @@ from homeassistant.helpers import entity_registry as er
 from custom_components.nature_remo.const import DOMAIN
 from tests.harness.cloud import Cloud
 
-CONSUMED = "sensor.meter_nature_remo_meter_energy_consumed"
-TEMPERATURE = "sensor.hall_nature_remo_hall_temperature"
+CONSUMED = "sensor.meter_energy_consumed"
+TEMPERATURE = "sensor.hall_temperature"
 
 
 def _properties(cloud: Cloud) -> list[dict[str, int]]:
@@ -25,8 +25,8 @@ async def test_energy_applies_the_unit_and_the_coefficient(cloud: Cloud) -> None
     await cloud.setup()
 
     assert cloud.state(CONSUMED).state == "20.0"
-    assert cloud.state("sensor.meter_nature_remo_meter_energy_returned").state == "1.0"
-    assert cloud.state("sensor.meter_nature_remo_meter_power").state == "unknown"
+    assert cloud.state("sensor.meter_energy_returned").state == "1.0"
+    assert cloud.state("sensor.meter_power").state == "unknown"
 
     properties[0]["val"] = 110
     await cloud.poll()
@@ -47,10 +47,10 @@ async def test_sensors_have_the_metadata_that_statistics_need(cloud: Cloud) -> N
 
     energy = cloud.state(CONSUMED).attributes
     assert (energy["device_class"], energy["state_class"]) == ("energy", "total_increasing")
-    power = cloud.state("sensor.meter_nature_remo_meter_power").attributes
+    power = cloud.state("sensor.meter_power").attributes
     assert (power["device_class"], power["state_class"]) == ("power", "measurement")
     for room_sensor in ("temperature", "humidity", "illuminance"):
-        attributes = cloud.state(f"sensor.hall_nature_remo_hall_{room_sensor}").attributes
+        attributes = cloud.state(f"sensor.hall_{room_sensor}").attributes
         assert (attributes["device_class"], attributes["state_class"]) == (
             room_sensor,
             "measurement",

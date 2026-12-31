@@ -34,6 +34,8 @@ class Appliance:
 
     id: str
     nickname: str
+    manufacturer: str | None
+    model: str | None
     device: RemoDevice
 
 
@@ -154,9 +156,12 @@ def parse_device(raw: Any) -> RemoDevice:
 
 def parse_appliance(raw: Any) -> Appliance | None:
     """Parse an appliance, or return None when its type is not supported."""
+    model = raw.get("model") or {}
     base = {
         "id": raw["id"],
         "nickname": raw["nickname"] or "",
+        "manufacturer": model.get("manufacturer") or None,
+        "model": model.get("name") or None,
         "device": parse_device(raw["device"]),
     }
     match raw["type"]:

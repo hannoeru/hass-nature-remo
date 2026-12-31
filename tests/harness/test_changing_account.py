@@ -12,11 +12,11 @@ from tests.harness.cloud import Cloud
 from tests.harness.payloads import remo_device
 
 ENTITIES = [
-    ("appliance-ac", "climate.living_room_nature_remo_living_ac"),
-    ("appliance-fan", "switch.living_room_nature_remo_fan"),
-    ("appliance-light", "light.living_room_nature_remo_ceiling"),
-    ("appliance-tv", "media_player.living_room_nature_remo_tv"),
-    ("appliance-meter", "sensor.meter_nature_remo_meter_energy_consumed"),
+    ("appliance-ac", "climate.living_ac"),
+    ("appliance-fan", "switch.fan"),
+    ("appliance-light", "light.ceiling"),
+    ("appliance-tv", "media_player.tv"),
+    ("appliance-meter", "sensor.meter_energy_consumed"),
 ]
 
 
@@ -52,8 +52,8 @@ async def test_new_appliance_and_device_are_added(cloud: Cloud, caplog) -> None:
     await cloud.poll()
     await cloud.poll()
 
-    assert cloud.state("media_player.living_room_nature_remo_tv_2").state == "unknown"
-    assert cloud.state("sensor.attic_nature_remo_attic_temperature").state == "30.5"
+    assert cloud.state("media_player.tv_2").state == "unknown"
+    assert cloud.state("sensor.attic_temperature").state == "30.5"
     assert "does not generate unique IDs" not in caplog.text
 
 
@@ -66,7 +66,7 @@ async def test_new_reading_is_added(cloud: Cloud) -> None:
 
     await cloud.poll()
 
-    assert cloud.state("sensor.meter_nature_remo_meter_energy_returned").state == "5.0"
+    assert cloud.state("sensor.meter_energy_returned").state == "5.0"
 
 
 async def test_device_that_left_is_removed(hass: HomeAssistant, cloud: Cloud) -> None:
@@ -79,8 +79,8 @@ async def test_device_that_left_is_removed(hass: HomeAssistant, cloud: Cloud) ->
     await cloud.poll()
 
     assert registry.async_get_device_by_identifier(hall, cloud.entry.entry_id) is None
-    assert hass.states.get("sensor.hall_nature_remo_hall_temperature") is None
-    assert cloud.state("sensor.living_room_nature_remo_living_room_temperature").state == "24.0"
+    assert hass.states.get("sensor.hall_temperature") is None
+    assert cloud.state("sensor.living_room_temperature").state == "24.0"
 
 
 async def test_device_that_an_appliance_still_uses_is_kept(
@@ -92,7 +92,7 @@ async def test_device_that_an_appliance_still_uses_is_kept(
 
     await cloud.poll()
 
-    state = cloud.state("climate.living_room_nature_remo_living_ac")
+    state = cloud.state("climate.living_ac")
     assert state.state == "cool"
     assert state.attributes["current_temperature"] is None
 
@@ -107,7 +107,7 @@ async def test_appliance_that_left_while_unloaded_is_removed(
     await hass.config_entries.async_reload(cloud.entry.entry_id)
     await hass.async_block_till_done()
 
-    assert er.async_get(hass).async_get("media_player.living_room_nature_remo_tv") is None
+    assert er.async_get(hass).async_get("media_player.tv") is None
 
 
 async def test_malformed_appliance_is_not_removed(hass: HomeAssistant, cloud: Cloud) -> None:
@@ -117,7 +117,7 @@ async def test_malformed_appliance_is_not_removed(hass: HomeAssistant, cloud: Cl
 
     await cloud.poll()
 
-    assert cloud.state("media_player.living_room_nature_remo_tv").state == "unavailable"
+    assert cloud.state("media_player.tv").state == "unavailable"
 
 
 async def test_nothing_is_removed_while_an_item_has_no_id(
@@ -129,4 +129,4 @@ async def test_nothing_is_removed_while_an_item_has_no_id(
 
     await cloud.poll()
 
-    assert cloud.state("media_player.living_room_nature_remo_tv").state == "unavailable"
+    assert cloud.state("media_player.tv").state == "unavailable"

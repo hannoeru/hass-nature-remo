@@ -70,5 +70,15 @@
     "no_button": {
       "message": "{appliance} には、この操作のボタンが Nature Remo アプリにありません。"
     }
+  },
+  "entity": {
+    "sensor": {
+      "energy_consumed": {
+        "name": "消費電力量"
+      },
+      "energy_returned": {
+        "name": "売電電力量"
+      }
+    }
   }
 }

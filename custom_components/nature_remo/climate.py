@@ -55,6 +55,8 @@ async def async_setup_entry(
 class NatureRemoAC(NatureRemoApplianceEntity[AirConditioner], ClimateEntity):
     """Representation of a Nature Remo air conditioner."""
 
+    _attr_name = None
+
     def __init__(self, coordinator: NatureRemoCoordinator, appliance: AirConditioner) -> None:
         """Initialize the air conditioner."""
         options = coordinator.config_entry.options

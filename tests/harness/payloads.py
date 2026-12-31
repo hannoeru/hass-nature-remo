@@ -49,6 +49,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
         {
             "id": "appliance-ac",
             "nickname": "Living AC",
+            "model": {"id": "model-ac", "manufacturer": "daikin", "name": "Daikin AC 001"},
             "type": "AC",
             "device": _device_core(living),
             "settings": {

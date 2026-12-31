@@ -15,7 +15,7 @@ from custom_components.nature_remo.const import CONF_COOL_TEMP, CONF_HEAT_TEMP, 
 from tests.harness.cloud import Cloud
 from tests.harness.payloads import ACCOUNT_URL, APPLIANCES_URL
 
-AC = "climate.living_room_nature_remo_living_ac"
+AC = "climate.living_ac"
 
 FAILURES = [
     pytest.param({"status": HTTPStatus.UNAUTHORIZED}, "invalid_auth", id="rejected-token"),

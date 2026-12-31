@@ -31,7 +31,6 @@ class MeterSensorDescription(SensorEntityDescription):
     """A smart meter sensor that reads one ECHONET Lite property."""
 
     epc: int
-    name_suffix: str
     unique_id_suffix: str
     value_fn: Callable[[Mapping[int, float], int], float | None]
 
@@ -41,12 +40,10 @@ class RoomSensorDescription(SensorEntityDescription):
     """A Nature Remo sensor that reads one event. The key is part of the unique ID."""
 
     event: str
-    name_suffix: str
 
 
 POWER_SENSOR = MeterSensorDescription(
     key="power",
-    name_suffix="Power",
     unique_id_suffix="",
     epc=EPC_MEASURED_INSTANTANEOUS_POWER,
     value_fn=lambda properties, epc: properties.get(epc),
@@ -57,7 +54,7 @@ POWER_SENSOR = MeterSensorDescription(
 ENERGY_SENSORS = (
     MeterSensorDescription(
         key="energy_consumed",
-        name_suffix="Energy (Consumed)",
+        translation_key="energy_consumed",
         unique_id_suffix="-cumulative-energy-consumed",
         epc=EPC_CUMULATIVE_CONSUMED_ENERGY,
         value_fn=calculate_cumulative_energy,
@@ -67,7 +64,7 @@ ENERGY_SENSORS = (
     ),
     MeterSensorDescription(
         key="energy_returned",
-        name_suffix="Energy (Returned)",
+        translation_key="energy_returned",
         unique_id_suffix="-cumulative-energy-returned",
         epc=EPC_CUMULATIVE_RETURNED_ENERGY,
         value_fn=calculate_cumulative_energy,
@@ -80,7 +77,6 @@ ROOM_SENSORS = (
     RoomSensorDescription(
         key="temperature",
         event="te",
-        name_suffix="Temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -88,7 +84,6 @@ ROOM_SENSORS = (
     RoomSensorDescription(
         key="humidity",
         event="hu",
-        name_suffix="Humidity",
         device_class=SensorDeviceClass.HUMIDITY,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
@@ -96,7 +91,6 @@ ROOM_SENSORS = (
     RoomSensorDescription(
         key="illuminance",
         event="il",
-        name_suffix="Illuminance",
         device_class=SensorDeviceClass.ILLUMINANCE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=LIGHT_LUX,
@@ -147,7 +141,6 @@ class NatureRemoMeterSensor(NatureRemoApplianceEntity[SmartMeter], SensorEntity)
         super().__init__(coordinator, appliance)
         self.entity_description = description
         self._attr_unique_id = f"{appliance.id}{description.unique_id_suffix}"
-        self._attr_name = f"{self._attr_name} {description.name_suffix}"
 
     @property
     def native_value(self) -> float | None:
@@ -180,7 +173,6 @@ class NatureRemoRoomSensor(NatureRemoDeviceEntity, SensorEntity):
         super().__init__(coordinator, device)
         self.entity_description = description
         self._attr_unique_id = f"{device.id}-{description.key}"
-        self._attr_name = f"{self._attr_name} {description.name_suffix}"
 
     @property
     def native_value(self) -> float | None:

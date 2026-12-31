@@ -70,5 +70,15 @@
     "no_button": {
       "message": "{appliance} 在 Nature Remo App 中沒有這個動作的按鈕。"
     }
+  },
+  "entity": {
+    "sensor": {
+      "energy_consumed": {
+        "name": "用電量"
+      },
+      "energy_returned": {
+        "name": "回饋電量"
+      }
+    }
   }
 }
