@@ -5,28 +5,47 @@
         "title": "Nature Remo",
         "description": "Nature Remo のアクセストークンを入力してください。",
         "data": {
-          "access_token": "アクセストークン",
-          "cool_temperature": "冷房の既定温度",
-          "heat_temperature": "暖房の既定温度"
+          "access_token": "アクセストークン"
+        },
+        "data_description": {
+          "access_token": "トークンは home.nature.global で作成できます。"
         }
       },
       "reauth_confirm": {
         "title": "Nature Remo の再認証",
         "description": "アクセストークンが拒否されました。新しいトークンを入力してください。",
         "data": {
-          "access_token": "アクセストークン",
-          "cool_temperature": "冷房の既定温度",
-          "heat_temperature": "暖房の既定温度"
+          "access_token": "アクセストークン"
+        },
+        "data_description": {
+          "access_token": "トークンは home.nature.global で作成できます。"
         }
       }
     },
     "error": {
-      "cannot_connect": "Nature Remo に接続できませんでした。アクセストークンを確認して、もう一度お試しください。",
+      "invalid_auth": "アクセストークンが拒否されました。",
+      "cannot_connect": "Nature Remo に接続できませんでした。しばらくしてからもう一度お試しください。",
       "unknown": "予期しないエラー"
     },
     "abort": {
       "already_configured": "Nature Remo はすでに設定されています",
-      "reauth_successful": "再認証が完了しました"
+      "reauth_successful": "再認証が完了しました",
+      "wrong_account": "このアクセストークンは別の Nature Remo アカウントのものです。設定済みのアカウントのトークンを使用してください。",
+      "invalid_auth": "アクセストークンが拒否されました。",
+      "cannot_connect": "Nature Remo に接続できませんでした。しばらくしてからもう一度お試しください。",
+      "unknown": "予期しないエラー"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "既定温度",
+        "description": "以前の設定温度がない運転モードに切り替えるとき、この温度を送信します。",
+        "data": {
+          "cool_temperature": "冷房の既定温度",
+          "heat_temperature": "暖房の既定温度"
+        }
+      }
     }
   }
 }

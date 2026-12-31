@@ -44,7 +44,9 @@ async def test_climate_uses_celsius_without_deprecated_members(
     aioclient_mock.post(SETTINGS_URL, json={**appliances[0]["settings"], "temp": "25"})
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={CONF_ACCESS_TOKEN: "test-token", CONF_COOL_TEMP: 28, CONF_HEAT_TEMP: 20},
+        version=2,
+        data={CONF_ACCESS_TOKEN: "test-token"},
+        options={CONF_COOL_TEMP: 28, CONF_HEAT_TEMP: 20},
     )
     entry.add_to_hass(hass)
     monkeypatch.delitem(sys.modules, "custom_components.nature_remo.climate", raising=False)

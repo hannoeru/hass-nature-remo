@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from .const import CONF_COOL_TEMP, CONF_HEAT_TEMP
+from .const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DEFAULT_COOL_TEMP, DEFAULT_HEAT_TEMP
 from .coordinator import NatureRemoConfigEntry, NatureRemoCoordinator
 from .entity import NatureRemoApplianceEntity
 from .models import AirConditioner, AirConditionerMode, parse_ac_settings
@@ -49,10 +49,10 @@ class NatureRemoAC(NatureRemoApplianceEntity[AirConditioner], ClimateEntity):
 
     def __init__(self, coordinator: NatureRemoCoordinator, appliance: AirConditioner) -> None:
         """Initialize the air conditioner."""
-        config = coordinator.config_entry.data
+        options = coordinator.config_entry.options
         self._default_temp: dict[HVACMode, float] = {
-            HVACMode.COOL: config[CONF_COOL_TEMP],
-            HVACMode.HEAT: config[CONF_HEAT_TEMP],
+            HVACMode.COOL: options.get(CONF_COOL_TEMP, DEFAULT_COOL_TEMP),
+            HVACMode.HEAT: options.get(CONF_HEAT_TEMP, DEFAULT_HEAT_TEMP),
         }
         self._last_target_temperature: dict[str, str | None] = dict.fromkeys(MODE_REMO_TO_HA)
         super().__init__(coordinator, appliance)

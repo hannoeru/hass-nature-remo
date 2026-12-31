@@ -45,7 +45,9 @@ async def _setup(
     aioclient_mock.post(SETTINGS_URL, json=air_conditioner["settings"])
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={CONF_ACCESS_TOKEN: "test-token", CONF_COOL_TEMP: 28.0, CONF_HEAT_TEMP: 20.0},
+        version=2,
+        data={CONF_ACCESS_TOKEN: "test-token"},
+        options={CONF_COOL_TEMP: 28.0, CONF_HEAT_TEMP: 20.0},
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
