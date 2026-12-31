@@ -44,7 +44,7 @@ def _appliance(settings: dict[str, Any] | None = None) -> dict[str, Any]:
             "range": {
                 "modes": {
                     "cool": {
-                        "temp": ["18", "19", "20"],
+                        "temp": ["18", "25", "25.5", "26"],
                         "vol": ["auto"],
                         "dir": ["auto"],
                     }
@@ -112,9 +112,9 @@ def test_climate_unavailable_when_appliance_disappears() -> None:
 
 def test_climate_reads_room_temperature_when_created() -> None:
     appliance = _appliance()
-    appliance["device"]["newest_events"] = {"te": {"val": 24.0}}
+    device = {**appliance["device"], "newest_events": {"te": {"val": 24.0}}}
     entity = NatureRemoAC(
-        FakeCoordinator(),  # type: ignore[arg-type]
+        FakeCoordinator({"devices": {"device-1": device}}),  # type: ignore[arg-type]
         FakeApi(),  # type: ignore[arg-type]
         appliance,
         {CONF_COOL_TEMP: 28, CONF_HEAT_TEMP: 20},
