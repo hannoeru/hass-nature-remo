@@ -15,5 +15,5 @@
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/hannoeru/hass-nature-remo/issues",
-  "version": "0.7.0"
+  "version": "0.8.0"
 }
