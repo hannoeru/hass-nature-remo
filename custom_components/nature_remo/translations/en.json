@@ -70,5 +70,15 @@
     "no_button": {
       "message": "{appliance} has no button for this action in the Nature Remo app."
     }
+  },
+  "entity": {
+    "sensor": {
+      "energy_consumed": {
+        "name": "Energy consumed"
+      },
+      "energy_returned": {
+        "name": "Energy returned"
+      }
+    }
   }
 }

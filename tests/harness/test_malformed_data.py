@@ -7,9 +7,9 @@ from homeassistant.config_entries import ConfigEntryState
 
 from tests.harness.cloud import Cloud
 
-AC = "climate.living_room_nature_remo_living_ac"
-POWER = "sensor.meter_nature_remo_meter_power"
-HALL_TEMPERATURE = "sensor.hall_nature_remo_hall_temperature"
+AC = "climate.living_ac"
+POWER = "sensor.meter_power"
+HALL_TEMPERATURE = "sensor.hall_temperature"
 
 BREAKAGES = [
     pytest.param("appliance-ac", lambda ac: ac.pop("settings"), AC, id="ac-without-settings"),
@@ -44,7 +44,7 @@ async def test_malformed_appliance_is_skipped_at_setup(
     await cloud.setup()
 
     assert hass.states.get(entity_id) is None
-    assert cloud.state("climate.living_room_nature_remo_hall_ac").state == "cool"
+    assert cloud.state("climate.hall_ac").state == "cool"
     assert cloud.state(HALL_TEMPERATURE).state == "21.5"
     assert f"Skipping Nature Remo item {appliance_id}" in caplog.text
 

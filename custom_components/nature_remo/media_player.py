@@ -59,6 +59,7 @@ async def async_setup_entry(
 class NatureRemoTV(NatureRemoApplianceEntity[Television], MediaPlayerEntity, RestoreEntity):
     """Representation of a Nature Remo TV appliance."""
 
+    _attr_name = None
     _attr_assumed_state = True
     _attr_device_class = MediaPlayerDeviceClass.TV
     _attr_state: MediaPlayerState | None = None

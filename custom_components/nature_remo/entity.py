@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -13,20 +14,6 @@ from .const import DOMAIN
 from .coordinator import NatureRemoConfigEntry, NatureRemoCoordinator
 from .exceptions import NatureRemoError
 from .models import Appliance, NatureRemoData, RemoDevice
-
-
-def _device_info(device: RemoDevice) -> DeviceInfo:
-    """Return registry info with the product name and the hardware serial separated."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, device.id)},
-        name=device.name or "Unknown Device",
-        manufacturer="Nature Remo",
-        model=device.firmware_version.split("/", 1)[0]
-        if device.firmware_version
-        else "Nature Remo",
-        serial_number=device.serial_number,
-        sw_version=device.firmware_version or "Unknown Version",
-    )
 
 
 @callback
@@ -56,14 +43,24 @@ def async_add_discovered_entities(
 
 
 class NatureRemoApplianceEntity[ApplianceT: Appliance](CoordinatorEntity[NatureRemoCoordinator]):
-    """An entity of an appliance."""
+    """An entity of an appliance, which is a device behind its Nature Remo."""
+
+    _attr_has_entity_name = True
 
     def __init__(self, coordinator: NatureRemoCoordinator, appliance: ApplianceT) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)
         self._attr_unique_id = appliance.id
-        self._attr_name = f"Nature Remo {appliance.nickname}".strip()
-        self._attr_device_info = _device_info(appliance.device)
+        remo = coordinator.async_get_remo(appliance.device.id)
+        area = ar.async_get(coordinator.hass).async_get_area(remo.area_id) if remo.area_id else None
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, appliance.id)},
+            name=appliance.nickname or "Unknown Appliance",
+            manufacturer=appliance.manufacturer,
+            model=appliance.model,
+            suggested_area=area.name if area else None,
+            via_device_id=remo.id,
+        )
         self._set_appliance(appliance)
 
     @property
@@ -99,12 +96,13 @@ class NatureRemoApplianceEntity[ApplianceT: Appliance](CoordinatorEntity[NatureR
 class NatureRemoDeviceEntity(CoordinatorEntity[NatureRemoCoordinator]):
     """An entity of a Nature Remo itself."""
 
+    _attr_has_entity_name = True
+
     def __init__(self, coordinator: NatureRemoCoordinator, device: RemoDevice) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)
         self._device_id = device.id
-        self._attr_name = f"Nature Remo {device.name}".strip()
-        self._attr_device_info = _device_info(device)
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, device.id)})
 
     @property
     def available(self) -> bool:

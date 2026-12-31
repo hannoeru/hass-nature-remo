@@ -57,6 +57,7 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
             devices=parse_all(devices, parse_device, malformed),
             ids=find_ids([*appliances, *devices]),
         )
+        self._async_register_remos(data)
         self._async_remove_stale(data)
         for item_id in malformed.keys() - self._malformed:
             _LOGGER.warning(
@@ -82,6 +83,32 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
                 ),
             ) from err
         return items
+
+    @callback
+    def _async_register_remos(self, data: NatureRemoData) -> None:
+        """Register every Nature Remo, because appliances refer to it."""
+        device_registry = dr.async_get(self.hass)
+        remos = {appliance.device.id: appliance.device for appliance in data.appliances.values()}
+        for remo in (remos | data.devices).values():
+            firmware_version = remo.firmware_version
+            device_registry.async_get_or_create(
+                config_entry_id=self.config_entry.entry_id,
+                identifiers={(DOMAIN, remo.id)},
+                name=remo.name or "Unknown Device",
+                manufacturer="Nature Remo",
+                model=firmware_version.split("/", 1)[0] if firmware_version else "Nature Remo",
+                serial_number=remo.serial_number,
+                sw_version=firmware_version or "Unknown Version",
+            )
+
+    @callback
+    def async_get_remo(self, device_id: str) -> dr.DeviceEntry:
+        """Return the registry entry of a Nature Remo in the current data."""
+        remo = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, device_id), self.config_entry.entry_id
+        )
+        assert remo is not None
+        return remo
 
     @callback
     def _async_remove_stale(self, data: NatureRemoData) -> None:

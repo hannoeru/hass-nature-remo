@@ -13,7 +13,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.nature_remo.const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
 from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL, sample_appliances_and_devices
 
-ENTITY_ID = "climate.living_room_nature_remo_living_ac"
+ENTITY_ID = "climate.living_ac"
 SETTINGS_URL = f"{APPLIANCES_URL}/appliance-ac/aircon_settings"
 
 CELSIUS_MODES = {

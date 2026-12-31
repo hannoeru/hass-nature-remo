@@ -7,10 +7,10 @@ from homeassistant.exceptions import HomeAssistantError
 
 from tests.harness.cloud import Cloud
 
-AC = "climate.living_room_nature_remo_living_ac"
-SWITCH = "switch.living_room_nature_remo_fan"
-LIGHT = "light.living_room_nature_remo_ceiling"
-TV = "media_player.living_room_nature_remo_tv"
+AC = "climate.living_ac"
+SWITCH = "switch.fan"
+LIGHT = "light.ceiling"
+TV = "media_player.tv"
 AC_PATH = "/appliances/appliance-ac/aircon_settings"
 LIGHT_PATH = "/appliances/appliance-light/light"
 TV_PATH = "/appliances/appliance-tv/tv"

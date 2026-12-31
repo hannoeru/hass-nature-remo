@@ -14,7 +14,7 @@ from pytest_homeassistant.common import async_fire_time_changed
 from tests.harness.cloud import API_URL, Cloud
 from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL
 
-AC = "climate.living_room_nature_remo_living_ac"
+AC = "climate.living_ac"
 AC_URL = f"{API_URL}/appliances/appliance-ac/aircon_settings"
 
 

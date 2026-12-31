@@ -51,6 +51,7 @@ def _has_switch_signal(appliance: InfraredAppliance) -> bool:
 class NatureRemoSwitch(NatureRemoApplianceEntity[InfraredAppliance], SwitchEntity, RestoreEntity):
     """Representation of a generic Nature Remo IR appliance as a switch."""
 
+    _attr_name = None
     _attr_assumed_state = True
     _attr_is_on = False
 

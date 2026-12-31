@@ -77,7 +77,7 @@ The tests then:
 
 1. Create a config entry with an access token, and with the default cool/heat temperatures as options.
 2. Wait for the first coordinator refresh.
-3. Assert the climate, power, energy, switch, light, media player, and room sensor entities exist and carry the mocked values. Home Assistant builds the entity id from the device name and the entity name, for example `climate.living_room_nature_remo_living_ac`. Assert the id Home Assistant registered. Numeric sensor states are strings such as `450.0`. The climate entity's current temperature comes from the `/devices` payload, because the device inside an appliance has no sensor readings, so the harness asserts it at setup.
+3. Assert the climate, power, energy, switch, light, media player, and room sensor entities exist and carry the mocked values. Home Assistant builds the entity id from the device name and the entity name, for example `climate.living_ac`. Assert the id Home Assistant registered. Numeric sensor states are strings such as `450.0`. The climate entity's current temperature comes from the `/devices` payload, because the device inside an appliance has no sensor readings, so the harness asserts it at setup.
 4. Assert the request used `Authorization: Bearer <token>`.
 5. Unload the config entry and assert it is no longer loaded. Home Assistant may leave the entity id in the state machine as `unavailable`.
 6. Walk the setup, YAML import, reauthentication, and options flows, in `tests/harness/test_config_flow.py`.
