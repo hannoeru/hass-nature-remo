@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.nature_remo import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
+from custom_components.nature_remo.const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
 from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL, sample_appliances_and_devices
 
 ENTITY_ID = "climate.living_room_nature_remo_living_ac"

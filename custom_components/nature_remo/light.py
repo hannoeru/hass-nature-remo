@@ -2,17 +2,17 @@
 
 import logging
 from collections.abc import Iterable
+from dataclasses import replace
 from typing import Any
 
 from homeassistant.components.light import ColorMode, LightEntity
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from propcache.api import cached_property
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import DOMAIN, NatureRemoAPI, NatureRemoBase
+from .coordinator import NatureRemoConfigEntry
+from .entity import NatureRemoApplianceEntity
+from .models import Light, parse_light_state
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,61 +26,43 @@ ATTR_BUTTONS = "buttons"
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: NatureRemoConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Nature Remo light appliances."""
-    _LOGGER.debug("Setting up light platform.")
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
-    api = hass.data[DOMAIN][entry.entry_id]["api"]
-    appliances = coordinator.data["appliances"]
-
+    coordinator = entry.runtime_data
     async_add_entities(
-        [
-            NatureRemoLight(coordinator, api, appliance)
-            for appliance in appliances.values()
-            if appliance["type"] == "LIGHT" and appliance.get("light") is not None
-        ]
+        NatureRemoLight(coordinator, appliance)
+        for appliance in coordinator.data.appliances.values()
+        if isinstance(appliance, Light)
     )
 
 
-class NatureRemoLight(NatureRemoBase, LightEntity):
+class NatureRemoLight(NatureRemoApplianceEntity[Light], LightEntity):
     """Representation of a Nature Remo light appliance."""
 
     _attr_assumed_state = True
     _attr_color_mode = ColorMode.ONOFF
 
-    def __init__(
-        self,
-        coordinator: DataUpdateCoordinator,
-        api: NatureRemoAPI,
-        appliance: dict[str, Any],
-    ) -> None:
-        super().__init__(coordinator, appliance)
-        self._api = api
-        self._buttons = _button_names(appliance)
-        self._state: dict[str, Any] = {}
-        self._is_on = False
-        self._update((appliance.get("light") or {}).get("state"))
-
     @property
-    def is_on(self) -> bool:
-        """Return true if the light is on."""
-        return self._is_on
-
-    @cached_property
     def supported_color_modes(self) -> set[ColorMode]:
         """Return supported color modes."""
         return {ColorMode.ONOFF}
 
     @property
+    def is_on(self) -> bool | None:
+        """Return true if the light is on."""
+        return self.appliance.state.is_on
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return Nature Remo-specific light state."""
-        attributes: dict[str, Any] = {ATTR_BUTTONS: self._buttons}
-        if brightness := self._state.get("brightness"):
-            attributes[ATTR_BRIGHTNESS_PERCENT] = brightness
-        if last_button := self._state.get("last_button"):
-            attributes[ATTR_LAST_BUTTON] = last_button
+        state = self.appliance.state
+        attributes: dict[str, Any] = {ATTR_BUTTONS: list(self.appliance.buttons)}
+        if state.brightness:
+            attributes[ATTR_BRIGHTNESS_PERCENT] = state.brightness
+        if state.last_button:
+            attributes[ATTR_LAST_BUTTON] = state.last_button
         return attributes
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -91,47 +73,16 @@ class NatureRemoLight(NatureRemoBase, LightEntity):
         """Turn the light off."""
         await self._post_button(BUTTON_OFF_PRIORITY)
 
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        appliance = (self.coordinator.data.get("appliances") or {}).get(self._appliance_id)
-        if appliance is None:
-            self.async_write_ha_state()
-            return
-        self._buttons = _button_names(appliance)
-        self._update((appliance.get("light") or {}).get("state"))
-        self.async_write_ha_state()
-
     async def _post_button(self, candidates: Iterable[str]) -> None:
         """Post the first available light button from the candidate list."""
-        button = next((candidate for candidate in candidates if candidate in self._buttons), None)
+        button = next((name for name in candidates if name in self.appliance.buttons), None)
         if button is None:
-            raise HomeAssistantError(f"No matching Nature Remo light button found for {self.name}")
+            raise HomeAssistantError(
+                f"No matching Nature Remo light button found for {self.appliance.nickname}"
+            )
 
-        _LOGGER.debug("Sending light button %s for %s", button, self._appliance_id)
-        response = await self._api.post(
-            f"/appliances/{self._appliance_id}/light", {"button": button}
+        _LOGGER.debug("Sending light button %s for %s", button, self.appliance.id)
+        state = await self._async_command(
+            f"/appliances/{self.appliance.id}/light", {"button": button}, parse_light_state
         )
-        self._update(response)
-        self._async_write_state_if_added()
-
-    def _update(self, state: dict[str, Any] | None) -> None:
-        """Update local state from Nature Remo light state."""
-        if not state:
-            return
-
-        self._state = state
-        if state.get("power") == "on":
-            self._is_on = True
-        elif state.get("power") == "off":
-            self._is_on = False
-
-    def _async_write_state_if_added(self) -> None:
-        """Write state only after Home Assistant has added the entity."""
-        if self.hass is not None:
-            self.async_write_ha_state()
-
-
-def _button_names(appliance: dict[str, Any]) -> list[str]:
-    """Return all supported Nature Remo button names for a light appliance."""
-    return [button["name"] for button in (appliance.get("light") or {}).get("buttons") or []]
+        self.coordinator.async_update_appliance(replace(self.appliance, state=state))

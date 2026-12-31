@@ -7,19 +7,12 @@ import probatio
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_ACCESS_TOKEN
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import NumberSelector, NumberSelectorConfig, NumberSelectorMode
-from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from . import (
-    CONF_COOL_TEMP,
-    CONF_HEAT_TEMP,
-    DEFAULT_COOL_TEMP,
-    DEFAULT_HEAT_TEMP,
-    DOMAIN,
-    NatureRemoAPI,
-)
+from .api import NatureRemoAPI
+from .const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DEFAULT_COOL_TEMP, DEFAULT_HEAT_TEMP, DOMAIN
 
 
 class NatureRemoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -83,8 +76,8 @@ class NatureRemoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         session = async_get_clientsession(self.hass)
         api = NatureRemoAPI(user_input[CONF_ACCESS_TOKEN], session)
         try:
-            await api.get()
-        except ConfigEntryAuthFailed, UpdateFailed:
+            await api.get("/appliances")
+        except HomeAssistantError:
             return {"base": "cannot_connect"}
         except Exception:  # noqa: BLE001 - unknown failures stay on the form
             return {"base": "unknown"}

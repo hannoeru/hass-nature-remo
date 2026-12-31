@@ -112,7 +112,20 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "device": _device_core(living),
             "tv": {
                 "buttons": [
-                    {"name": "power", "image": "ico_io", "label": "TV_power"},
+                    {"name": name, "image": "ico_io", "label": f"TV_{name}"}
+                    for name in (
+                        "power",
+                        "input-t",
+                        "input-bs",
+                        "vol-up",
+                        "vol-down",
+                        "mute",
+                        "play",
+                        "pause",
+                        "stop",
+                        "prev",
+                        "next",
+                    )
                 ],
                 "state": {"input": "t"},
             },

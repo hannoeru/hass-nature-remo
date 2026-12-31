@@ -6,11 +6,10 @@ from typing import Any, Self
 import pytest
 from aiohttp import ClientError, ClientResponseError, RequestInfo
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
-from homeassistant.helpers.update_coordinator import UpdateFailed
 from multidict import CIMultiDict, CIMultiDictProxy
 from yarl import URL
 
-from custom_components.nature_remo import NatureRemoAPI
+from custom_components.nature_remo.api import NatureRemoAPI
 
 
 class FakeResponse:
@@ -58,32 +57,20 @@ class FailingSession:
         raise ClientError("boom")
 
 
-def test_get_fetches_appliances_and_devices() -> None:
-    session = FakeSession(
-        [{"id": "appliance-1"}],
-        [{"id": "device-1"}],
-    )
+def test_get_returns_json_payload() -> None:
+    session = FakeSession([{"id": "appliance-1"}])
     api = NatureRemoAPI("token", session)  # type: ignore[arg-type]
 
-    data = asyncio.run(api.get())
+    data = asyncio.run(api.get("/appliances"))
 
-    assert data == {
-        "appliances": {"appliance-1": {"id": "appliance-1"}},
-        "devices": {"device-1": {"id": "device-1"}},
-    }
+    assert data == [{"id": "appliance-1"}]
     assert session.calls == [
         (
             "GET",
             "https://api.nature.global/1/appliances",
             {"headers": {"Authorization": "Bearer token"}},
-        ),
-        (
-            "GET",
-            "https://api.nature.global/1/devices",
-            {"headers": {"Authorization": "Bearer token"}},
-        ),
+        )
     ]
-    assert all(response.raise_for_status_called for response in session.responses)
 
 
 def test_post_returns_json_payload() -> None:
@@ -105,23 +92,23 @@ def test_post_returns_json_payload() -> None:
     ]
 
 
-def test_get_wraps_client_errors_as_update_failed(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_reports_a_failed_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_sleep(monkeypatch)
     api = NatureRemoAPI("token", FailingSession())  # type: ignore[arg-type]
 
-    with pytest.raises(UpdateFailed):
-        asyncio.run(api.get())
+    with pytest.raises(HomeAssistantError):
+        asyncio.run(api.get("/appliances"))
 
 
 def test_get_retries_a_dropped_connection_then_succeeds(monkeypatch: pytest.MonkeyPatch) -> None:
     sleeps = _patch_sleep(monkeypatch)
-    session = SequenceSession([ClientError("reset"), [{"id": "appliance-1"}], [{"id": "device-1"}]])
+    session = SequenceSession([ClientError("reset"), [{"id": "appliance-1"}]])
     api = NatureRemoAPI("token", session)  # type: ignore[arg-type]
 
-    data = asyncio.run(api.get())
+    data = asyncio.run(api.get("/appliances"))
 
-    assert data["appliances"]["appliance-1"]["id"] == "appliance-1"
-    assert len(session.calls) == 3
+    assert data == [{"id": "appliance-1"}]
+    assert len(session.calls) == 2
     assert sleeps == [0.5]
 
 
@@ -132,14 +119,13 @@ def test_get_retries_server_and_rate_limit_responses(monkeypatch: pytest.MonkeyP
             FakeResponse(None, status=500),
             FakeResponse(None, status=429),
             [{"id": "appliance-1"}],
-            [{"id": "device-1"}],
         ]
     )
     api = NatureRemoAPI("token", session)  # type: ignore[arg-type]
 
-    data = asyncio.run(api.get())
+    data = asyncio.run(api.get("/appliances"))
 
-    assert "appliance-1" in data["appliances"]
+    assert data == [{"id": "appliance-1"}]
     assert sleeps == [0.5, 1.0]
 
 
@@ -149,7 +135,7 @@ def test_get_does_not_retry_rejected_tokens(monkeypatch: pytest.MonkeyPatch) -> 
     api = NatureRemoAPI("token", session)  # type: ignore[arg-type]
 
     with pytest.raises(ConfigEntryAuthFailed):
-        asyncio.run(api.get())
+        asyncio.run(api.get("/appliances"))
 
     assert len(session.calls) == 1
     assert sleeps == []
@@ -190,7 +176,7 @@ def _patch_sleep(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     async def _sleep(delay: float) -> None:
         sleeps.append(delay)
 
-    monkeypatch.setattr("custom_components.nature_remo.asyncio.sleep", _sleep)
+    monkeypatch.setattr("custom_components.nature_remo.api.asyncio.sleep", _sleep)
     return sleeps
 
 

@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry, mock_restore_cache
 
-from custom_components.nature_remo import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
+from custom_components.nature_remo.const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
 from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL, sample_appliances_and_devices
 
 
@@ -64,7 +64,7 @@ async def test_config_entry_creates_user_visible_entities(
     assert appliance_calls
     assert appliance_calls[0][3]["Authorization"] == "Bearer test-token"
 
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator = entry.runtime_data
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert coordinator._shutdown_requested is True
     await hass.async_block_till_done()
@@ -98,7 +98,7 @@ async def test_rejected_token_starts_reauth_and_accepts_a_new_one(
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(APPLIANCES_URL, status=HTTPStatus.UNAUTHORIZED)
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator = entry.runtime_data
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 

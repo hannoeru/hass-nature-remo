@@ -26,11 +26,6 @@ def parse_echonet_properties(properties: Iterable[Mapping[str, Any]]) -> dict[in
     return {int(prop["epc"]): float(prop["val"]) for prop in properties}
 
 
-def has_epc(properties: Mapping[int, float], epc: int) -> bool:
-    """Return whether an EPC code exists in parsed properties."""
-    return epc in properties
-
-
 def calculate_cumulative_energy(properties: Mapping[int, float], epc: int) -> float | None:
     """Calculate cumulative energy in kWh for an EPC code."""
     if epc not in properties:
