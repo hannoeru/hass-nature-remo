@@ -7,7 +7,13 @@ from homeassistant.core import HomeAssistant, State
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nature_remo.const import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN
-from tests.harness.payloads import APPLIANCES_URL, DEVICES_URL, sample_appliances_and_devices
+from tests.harness.payloads import (
+    ACCOUNT,
+    ACCOUNT_URL,
+    APPLIANCES_URL,
+    DEVICES_URL,
+    sample_appliances_and_devices,
+)
 
 API_URL = "https://api.nature.global/1"
 
@@ -20,10 +26,13 @@ class Cloud:
         self._mock = aioclient_mock
         appliances, self.devices = sample_appliances_and_devices()
         self.appliances = {appliance["id"]: appliance for appliance in appliances}
+        self.account = dict(ACCOUNT)
         self.entry = MockConfigEntry(
             domain=DOMAIN,
-            data={CONF_ACCESS_TOKEN: "test-token", CONF_COOL_TEMP: 28.0, CONF_HEAT_TEMP: 20.0},
-            unique_id=DOMAIN,
+            version=2,
+            data={CONF_ACCESS_TOKEN: "test-token"},
+            options={CONF_COOL_TEMP: 28.0, CONF_HEAT_TEMP: 20.0},
+            unique_id=ACCOUNT["id"],
         )
 
     def serve(self) -> None:
@@ -31,6 +40,7 @@ class Cloud:
         self._mock.clear_requests()
         self._mock.get(APPLIANCES_URL, json=list(self.appliances.values()))
         self._mock.get(DEVICES_URL, json=self.devices)
+        self._mock.get(ACCOUNT_URL, json=self.account)
 
     async def setup(self) -> None:
         """Set up the config entry."""

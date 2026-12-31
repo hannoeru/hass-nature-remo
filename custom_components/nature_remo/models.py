@@ -10,6 +10,14 @@ SUPPORTED_AC_MODES = ("auto", "blow", "cool", "dry", "warm")
 
 
 @dataclass(frozen=True, kw_only=True)
+class Account:
+    """The user that an access token belongs to."""
+
+    id: str
+    title: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class RemoDevice:
     """A Nature Remo and its latest sensor readings by event name."""
 
@@ -111,6 +119,11 @@ class NatureRemoData:
 
     appliances: dict[str, Appliance]
     devices: dict[str, RemoDevice]
+
+
+def parse_account(raw: Any) -> Account:
+    """Parse the user that an access token belongs to."""
+    return Account(id=raw["id"], title=raw.get("nickname") or "Nature Remo")
 
 
 def parse_device(raw: Any) -> RemoDevice:

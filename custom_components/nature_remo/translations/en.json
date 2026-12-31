@@ -5,28 +5,47 @@
         "title": "Nature Remo",
         "description": "Enter your Nature Remo access token.",
         "data": {
-          "access_token": "Access token",
-          "cool_temperature": "Default cooling temperature",
-          "heat_temperature": "Default heating temperature"
+          "access_token": "Access token"
+        },
+        "data_description": {
+          "access_token": "Create a token at home.nature.global."
         }
       },
       "reauth_confirm": {
         "title": "Reauthenticate Nature Remo",
         "description": "The access token was rejected. Enter a new token.",
         "data": {
-          "access_token": "Access token",
-          "cool_temperature": "Default cooling temperature",
-          "heat_temperature": "Default heating temperature"
+          "access_token": "Access token"
+        },
+        "data_description": {
+          "access_token": "Create a token at home.nature.global."
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to Nature Remo. Check the access token and try again.",
+      "invalid_auth": "Nature Remo rejected the access token.",
+      "cannot_connect": "Failed to connect to Nature Remo. Try again later.",
       "unknown": "Unexpected error"
     },
     "abort": {
       "already_configured": "Nature Remo is already configured",
-      "reauth_successful": "Reauthentication was successful"
+      "reauth_successful": "Reauthentication was successful",
+      "wrong_account": "This access token belongs to another Nature Remo account. Use a token of the account that you set up.",
+      "invalid_auth": "Nature Remo rejected the access token.",
+      "cannot_connect": "Failed to connect to Nature Remo. Try again later.",
+      "unknown": "Unexpected error"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Default temperatures",
+        "description": "Nature Remo sends these temperatures when an air conditioner changes to a mode without a remembered temperature.",
+        "data": {
+          "cool_temperature": "Default cooling temperature",
+          "heat_temperature": "Default heating temperature"
+        }
+      }
     }
   }
 }

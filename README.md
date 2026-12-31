@@ -118,6 +118,12 @@ ln -s ../../vendor/hass-nature-remo/custom_components/nature_remo custom_compone
 5. Search for **Nature Remo**
 6. Enter your access token
 
+Each Nature Remo account is a separate entry. To add another account, repeat these steps with a token of that account.
+
+### Default temperatures
+
+When an air conditioner changes to cool or heat and Home Assistant does not know the last target temperature of that mode, the integration sends a default. The defaults are 28°C for cool and 20°C for heat. To change them, go to **Settings → Devices & services → Nature Remo** and select **Configure**.
+
 ### Legacy YAML import
 
 Existing YAML configuration is imported automatically on startup:
@@ -127,7 +133,7 @@ nature_remo:
   access_token: YOUR_ACCESS_TOKEN
 ```
 
-After import, prefer managing the integration from **Settings → Devices & services**.
+The import runs only while no Nature Remo entry exists. After it, manage the integration from **Settings → Devices & services**, and remove the YAML.
 
 ## Troubleshooting
 
@@ -193,7 +199,7 @@ hass-nature-remo/
 │   ├── api.py                         # Nature Remo Cloud API client
 │   ├── brand/icon.png                 # HACS/Home Assistant brand icon
 │   ├── climate.py                     # Climate entity implementation
-│   ├── config_flow.py                 # UI setup and YAML import flow
+│   ├── config_flow.py                 # Setup, YAML import, reauthentication, and options
 │   ├── const.py                       # Shared constants
 │   ├── coordinator.py                 # Polling coordinator
 │   ├── echonet.py                     # ECHONET Lite smart-meter helpers

@@ -4,6 +4,8 @@ from typing import Any
 
 APPLIANCES_URL = "https://api.nature.global/1/appliances"
 DEVICES_URL = "https://api.nature.global/1/devices"
+ACCOUNT_URL = "https://api.nature.global/1/users/me"
+ACCOUNT = {"id": "account-1", "nickname": "Han", "superuser": True}
 
 
 def remo_device(

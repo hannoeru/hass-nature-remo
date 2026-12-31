@@ -69,17 +69,18 @@ Pytest includes the unit tests and the Home Assistant harness. The harness plugi
 
 - `GET https://api.nature.global/1/appliances`
 - `GET https://api.nature.global/1/devices`
+- `GET https://api.nature.global/1/users/me`
 
 Payloads live in `tests/harness/payloads.py`. The sample account has an air conditioner, a smart meter, an IR switch, a light, a TV, and a Remo device that is not attached to an appliance.
 
 The tests then:
 
-1. Create a config entry with an access token and the default cool/heat temperatures, the same data the settings UI stores.
+1. Create a config entry with an access token, and with the default cool/heat temperatures as options.
 2. Wait for the first coordinator refresh.
 3. Assert the climate, power, energy, switch, light, media player, and room sensor entities exist and carry the mocked values. Home Assistant builds the entity id from the device name and the entity name, for example `climate.living_room_nature_remo_living_ac`. Assert the id Home Assistant registered. Numeric sensor states are strings such as `450.0`. The climate entity's current temperature comes from the `/devices` payload, because the device inside an appliance has no sensor readings, so the harness asserts it at setup.
 4. Assert the request used `Authorization: Bearer <token>`.
 5. Unload the config entry and assert it is no longer loaded. Home Assistant may leave the entity id in the state machine as `unavailable`.
-6. Walk the user config flow for a valid token and for an HTTP 401.
+6. Walk the setup, YAML import, reauthentication, and options flows, in `tests/harness/test_config_flow.py`.
 
 Run only the harness while iterating:
 
@@ -104,4 +105,4 @@ The script runs ruff, mypy, and pytest on `ha-minimum`, then on `ha-latest`. CI 
 - Ruff or mypy: fix the integration code the diagnostic names. Do not silence a new error with a broad ignore.
 - A harness assertion: read the mocked payload and the entity state together. A missing entity usually means setup filtered that appliance or device out.
 - `No mock registered for GET https://api.nature.global/...`: the code called an endpoint the test did not stub. Add the stub or stop the extra call.
-- An HTTP 401 in the user flow is reported as `cannot_connect` on the form. The flow must not create a config entry.
+- An HTTP 401 in the user flow is reported as `invalid_auth` on the form. The flow must not create a config entry.
