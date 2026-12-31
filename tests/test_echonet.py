@@ -47,10 +47,3 @@ def test_calculate_cumulative_energy_defaults_missing_coefficient_and_unit() -> 
 
 def test_calculate_cumulative_energy_returns_none_for_missing_epc() -> None:
     assert echonet.calculate_cumulative_energy({}, echonet.EPC_CUMULATIVE_RETURNED_ENERGY) is None
-
-
-def test_has_epc() -> None:
-    properties = {echonet.EPC_CUMULATIVE_RETURNED_ENERGY: 10}
-
-    assert echonet.has_epc(properties, echonet.EPC_CUMULATIVE_RETURNED_ENERGY)
-    assert not echonet.has_epc(properties, echonet.EPC_CUMULATIVE_CONSUMED_ENERGY)

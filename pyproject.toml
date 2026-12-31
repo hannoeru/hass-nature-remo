@@ -37,6 +37,9 @@ conflicts = [
 line-length = 100
 target-version = "py314"
 
+[tool.mypy]
+strict = true
+
 [tool.pytest.ini_options]
 addopts = "-p no:respx"
 asyncio_mode = "auto"

@@ -5,15 +5,15 @@ from collections.abc import Iterable
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from . import DOMAIN, NatureRemoAPI, NatureRemoBase
+from .coordinator import NatureRemoConfigEntry
+from .entity import NatureRemoApplianceEntity
+from .models import InfraredAppliance
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,87 +24,62 @@ SIGNAL_IMAGE_TOGGLE = "ico_io"
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: NatureRemoConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Nature Remo generic IR switches."""
-    _LOGGER.debug("Setting up switch platform.")
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
-    api = hass.data[DOMAIN][entry.entry_id]["api"]
-    appliances = coordinator.data["appliances"]
-
+    coordinator = entry.runtime_data
     async_add_entities(
-        [
-            NatureRemoSwitch(coordinator, api, appliance)
-            for appliance in appliances.values()
-            if appliance["type"] == "IR" and _has_switch_signal(appliance.get("signals") or [])
-        ]
+        NatureRemoSwitch(coordinator, appliance)
+        for appliance in coordinator.data.appliances.values()
+        if isinstance(appliance, InfraredAppliance) and _has_switch_signal(appliance)
     )
 
 
-def _has_switch_signal(signals: Iterable[dict[str, Any]]) -> bool:
-    """Return true if the signal list can act as a switch."""
-    images = {signal.get("image") for signal in signals}
+def _has_switch_signal(appliance: InfraredAppliance) -> bool:
+    """Return whether the signals can act as a switch."""
+    images = {signal.image for signal in appliance.signals}
     return bool(images & {SIGNAL_IMAGE_ON, SIGNAL_IMAGE_OFF, SIGNAL_IMAGE_TOGGLE})
 
 
-class NatureRemoSwitch(NatureRemoBase, SwitchEntity, RestoreEntity):
+class NatureRemoSwitch(NatureRemoApplianceEntity[InfraredAppliance], SwitchEntity, RestoreEntity):
     """Representation of a generic Nature Remo IR appliance as a switch."""
 
     _attr_assumed_state = True
-
-    def __init__(
-        self,
-        coordinator: DataUpdateCoordinator,
-        api: NatureRemoAPI,
-        appliance: dict[str, Any],
-    ) -> None:
-        super().__init__(coordinator, appliance)
-        self._api = api
-        self._signals = appliance.get("signals") or []
-        self._is_on = False
+    _attr_is_on = False
 
     async def async_added_to_hass(self) -> None:
         """Restore the assumed on/off state from the previous run."""
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
-        if last_state is not None and last_state.state == STATE_ON:
-            self._is_on = True
-
-    @property
-    def is_on(self) -> bool:
-        """Return the locally assumed switch state."""
-        return self._is_on
+        self._attr_is_on = last_state is not None and last_state.state == STATE_ON
 
     @property
     def available(self) -> bool:
         """Return whether the last poll succeeded and this switch has IR signals."""
-        return super().available and _has_switch_signal(self._signals)
+        return super().available and _has_switch_signal(self.appliance)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on the IR appliance."""
-        await self._send_first_signal([SIGNAL_IMAGE_ON, SIGNAL_IMAGE_TOGGLE])
-        self._is_on = True
-        self._async_write_state_if_added()
+        await self._send_first_signal((SIGNAL_IMAGE_ON, SIGNAL_IMAGE_TOGGLE))
+        self._attr_is_on = True
+        self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn off the IR appliance."""
-        await self._send_first_signal([SIGNAL_IMAGE_OFF, SIGNAL_IMAGE_TOGGLE])
-        self._is_on = False
-        self._async_write_state_if_added()
+        await self._send_first_signal((SIGNAL_IMAGE_OFF, SIGNAL_IMAGE_TOGGLE))
+        self._attr_is_on = False
+        self.async_write_ha_state()
 
     async def _send_first_signal(self, images: Iterable[str]) -> None:
         """Send the first matching IR signal by image name."""
         for image in images:
-            signal = next((x for x in self._signals if x.get("image") == image), None)
-            if signal is not None:
-                _LOGGER.debug("Sending IR signal %s for %s", signal["id"], self._appliance_id)
-                await self._api.post(f"/signals/{signal['id']}/send", {})
-                return
+            for signal in self.appliance.signals:
+                if signal.image == image:
+                    _LOGGER.debug("Sending IR signal %s for %s", signal.id, self.appliance.id)
+                    await self.coordinator.api.post(f"/signals/{signal.id}/send", {})
+                    return
 
-        raise HomeAssistantError(f"No matching Nature Remo IR signal found for {self.name}")
-
-    def _async_write_state_if_added(self) -> None:
-        """Write state only after Home Assistant has added the entity."""
-        if self.hass is not None:
-            self.async_write_ha_state()
+        raise HomeAssistantError(
+            f"No matching Nature Remo IR signal found for {self.appliance.nickname}"
+        )
