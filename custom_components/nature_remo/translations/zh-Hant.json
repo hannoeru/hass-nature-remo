@@ -47,5 +47,28 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "存取權杖已被拒絕。"
+    },
+    "rate_limited": {
+      "message": "對 Nature Remo 的請求過多。請在 {seconds} 秒後再試。"
+    },
+    "timeout": {
+      "message": "Nature Remo 未在時限內回應。"
+    },
+    "request_failed": {
+      "message": "對 Nature Remo 的請求失敗：{error}"
+    },
+    "unexpected_response": {
+      "message": "Nature Remo 傳回未預期的回應。"
+    },
+    "no_signal": {
+      "message": "{appliance} 沒有這個動作的訊號。請在 Nature Remo App 中新增開啟、關閉或電源訊號。"
+    },
+    "no_button": {
+      "message": "{appliance} 在 Nature Remo App 中沒有這個動作的按鈕。"
+    }
   }
 }

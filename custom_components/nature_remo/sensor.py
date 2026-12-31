@@ -23,6 +23,8 @@ from .entity import (
 )
 from .models import NatureRemoData, RemoDevice, SmartMeter
 
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class MeterSensorDescription(SensorEntityDescription):

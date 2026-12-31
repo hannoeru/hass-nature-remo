@@ -40,6 +40,14 @@ target-version = "py314"
 [tool.mypy]
 strict = true
 
+[tool.coverage.run]
+source = ["custom_components/nature_remo"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+
 [tool.pytest.ini_options]
 addopts = "-p no:respx"
 asyncio_mode = "auto"

@@ -56,10 +56,10 @@ uv run mypy -p custom_components.nature_remo
 ## 3. Run the tests
 
 ```sh
-uv run pytest
+uv run pytest --cov
 ```
 
-Pytest includes the unit tests and the Home Assistant harness. The harness plugin is installed as a pytest entry point, so it is active for the whole suite. `asyncio_mode` is `auto` in `pyproject.toml` because that plugin's fixtures are async.
+`--cov` fails when the tests cover less than 95% of the integration. Pytest includes the unit tests and the Home Assistant harness. The harness plugin is installed as a pytest entry point, so it is active for the whole suite. `asyncio_mode` is `auto` in `pyproject.toml` because that plugin's fixtures are async.
 
 `addopts` contains `-p no:respx` so that Home Assistant can install its `httpx` alias before `respx` imports `httpx`.
 

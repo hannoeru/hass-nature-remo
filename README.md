@@ -80,17 +80,14 @@ If you use Nature Remo E or E Lite, cumulative consumed and returned energy sens
 
 ## Installation
 
-### HACS custom repository
+### Marketplace
 
-1. Open HACS in Home Assistant
-2. Go to **Custom repositories**
-3. Add this repository:
-   - Repository: `https://github.com/hannoeru/hass-nature-remo`
-   - Category: `Integration`
-4. Install **Nature Remo**
-5. Restart Home Assistant
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hannoeru&repository=hass-nature-remo&category=integration)
 
-See the HACS documentation for more details: [Custom repositories](https://hacs.xyz/docs/faq/custom_repositories/).
+1. Select the button above, or select **Add from link** in the Marketplace and enter `https://github.com/hannoeru/hass-nature-remo`
+2. Install **Nature Remo**
+
+The Marketplace asks you to connect GitHub the first time you add a repository from a link. See [Custom repositories](https://contributors.home-assistant.io/marketplace/guides/catalog/#custom-repositories).
 
 ### Manual installation
 
@@ -119,6 +116,14 @@ If you manage your Home Assistant configuration in git, you can install this rep
 git submodule add https://github.com/hannoeru/hass-nature-remo.git vendor/hass-nature-remo
 ln -s ../../vendor/hass-nature-remo/custom_components/nature_remo custom_components/nature_remo
 ```
+
+### Removal
+
+1. Go to **Settings → Devices & services → Nature Remo**
+2. Open the menu of the entry and select **Delete**
+3. Remove the integration in the Marketplace, or delete `custom_components/nature_remo`
+4. Restart Home Assistant
+5. Delete the access token at <https://home.nature.global>
 
 ## Configuration
 
@@ -159,6 +164,10 @@ logger:
     custom_components.nature_remo: debug
 ```
 
+### Download diagnostics
+
+Go to **Settings → Devices & services → Nature Remo**, open the menu of the entry, and select **Download diagnostics**. Attach the file when you [report a bug](https://github.com/hannoeru/hass-nature-remo/issues). It contains the latest Nature Remo responses, with your appliance and device names. The access token, serial numbers, MAC addresses, and account users are removed.
+
 ### Things to check
 
 - Confirm the Nature Remo access token is valid
@@ -196,7 +205,7 @@ The individual checks are:
 uv run ruff check
 uv run ruff format --check
 uv run mypy -p custom_components.nature_remo
-uv run pytest
+uv run pytest --cov
 ```
 
 ### Project structure
@@ -204,17 +213,19 @@ uv run pytest
 ```text
 hass-nature-remo/
 ├── .github/workflows/                 # CI, HACS/hassfest validation, and release packaging
-├── brand/icon.png                     # Brand icon (repo root copy)
+├── brand/                             # Brand icons (repo root copy)
 ├── custom_components/nature_remo/     # HACS integration package
 │   ├── __init__.py                    # Main integration setup
 │   ├── api.py                         # Nature Remo Cloud API client
-│   ├── brand/icon.png                 # HACS/Home Assistant brand icon
+│   ├── brand/                         # Home Assistant brand icons
 │   ├── climate.py                     # Climate entity implementation
 │   ├── config_flow.py                 # Setup, YAML import, reauthentication, and options
 │   ├── const.py                       # Shared constants
 │   ├── coordinator.py                 # Polling coordinator
 │   ├── echonet.py                     # ECHONET Lite smart-meter helpers
+│   ├── diagnostics.py                 # Diagnostics download without personal data
 │   ├── entity.py                      # Base entities
+│   ├── exceptions.py                  # Translated errors
 │   ├── light.py                       # Light entity implementation
 │   ├── manifest.json                  # Home Assistant integration manifest
 │   ├── media_player.py                # TV media player entity implementation
@@ -235,7 +246,9 @@ Releases are handled by GitHub Actions:
 1. Update `custom_components/nature_remo/manifest.json`'s `version`
 2. Commit and push the version bump
 3. Create and push a matching tag, for example `v0.6.2` for version `0.6.2`
-4. The release workflow creates/updates the GitHub release and uploads `nature_remo.zip` for HACS
+4. The release workflow runs CI, and then publishes the GitHub release with `nature_remo.zip`
+
+CI also runs every night with the newest Home Assistant release and dependencies.
 
 ## Contributing
 

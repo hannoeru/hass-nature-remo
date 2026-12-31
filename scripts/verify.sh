@@ -10,5 +10,5 @@ for group in ha-minimum ha-latest; do
   uv run --no-sync ruff check
   uv run --no-sync ruff format --check
   uv run --no-sync mypy -p custom_components.nature_remo
-  uv run --no-sync pytest
+  uv run --no-sync pytest --cov
 done

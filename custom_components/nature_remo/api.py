@@ -8,7 +8,10 @@ from http import HTTPStatus
 from typing import Any
 
 from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeout
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryAuthFailed
+
+from .const import DOMAIN
+from .exceptions import NatureRemoError, NatureRemoRateLimitError
 
 _LOGGER = logging.getLogger(__name__)
 _RESOURCE = "https://api.nature.global/1"
@@ -16,15 +19,6 @@ _TIMEOUT = ClientTimeout(total=10)
 _GET_RETRY_DELAYS = (0.5, 1.0)
 _MIN_RATE_LIMIT_WAIT = 60
 _RATE_LIMIT_WINDOW = 300
-
-
-class NatureRemoRateLimitError(HomeAssistantError):
-    """Nature Remo refused a request, because the account used up its requests."""
-
-    def __init__(self, retry_after: int) -> None:
-        """Keep the seconds until the next request can succeed."""
-        super().__init__(f"Nature Remo rate limit reached. Try again in {retry_after} seconds")
-        self.retry_after = retry_after
 
 
 class NatureRemoAPI:
@@ -42,13 +36,13 @@ class NatureRemoAPI:
                 return await self._request("GET", path)
             except (ClientError, TimeoutError) as err:
                 if isinstance(err, ClientResponseError) and err.status < 500:
-                    raise _request_error("GET", path, err) from err
+                    raise _request_error(err) from err
                 _LOGGER.debug("Retrying Nature Remo GET %s in %ss after %r", path, delay, err)
                 await asyncio.sleep(delay)
         try:
             return await self._request("GET", path)
         except (ClientError, TimeoutError) as err:
-            raise _request_error("GET", path, err) from err
+            raise _request_error(err) from err
 
     async def post(self, path: str, data: dict[str, str]) -> Any:
         """Send a command once, because a lost response does not mean a lost command."""
@@ -56,7 +50,7 @@ class NatureRemoAPI:
         try:
             return await self._request("POST", path, data=data)
         except (ClientError, TimeoutError) as err:
-            raise _request_error("POST", path, err) from err
+            raise _request_error(err) from err
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         """Send one request, and translate the refusals that callers act on."""
@@ -68,19 +62,22 @@ class NatureRemoAPI:
             **kwargs,
         ) as response:
             if response.status == HTTPStatus.UNAUTHORIZED:
-                raise ConfigEntryAuthFailed("Nature Remo rejected the access token")
+                raise ConfigEntryAuthFailed(
+                    translation_domain=DOMAIN, translation_key="invalid_auth"
+                )
             if response.status == HTTPStatus.TOO_MANY_REQUESTS:
                 raise NatureRemoRateLimitError(_rate_limit_wait(response.headers))
             response.raise_for_status()
             try:
                 return await response.json()
             except ValueError as err:
-                raise HomeAssistantError(f"{method} {path} did not return JSON") from err
+                raise NatureRemoError("unexpected_response") from err
 
 
-def _request_error(method: str, path: str, err: Exception) -> HomeAssistantError:
-    reason = "timed out" if isinstance(err, TimeoutError) else f"failed: {err}"
-    return HomeAssistantError(f"{method} {path} {reason}")
+def _request_error(err: Exception) -> NatureRemoError:
+    if isinstance(err, TimeoutError):
+        return NatureRemoError("timeout")
+    return NatureRemoError("request_failed", error=str(err))
 
 
 def _rate_limit_wait(headers: Mapping[str, str]) -> int:

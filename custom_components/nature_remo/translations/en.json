@@ -47,5 +47,28 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Nature Remo rejected the access token."
+    },
+    "rate_limited": {
+      "message": "Nature Remo received too many requests. Try again in {seconds} seconds."
+    },
+    "timeout": {
+      "message": "Nature Remo did not answer in time."
+    },
+    "request_failed": {
+      "message": "The request to Nature Remo failed: {error}"
+    },
+    "unexpected_response": {
+      "message": "Nature Remo sent an unexpected response."
+    },
+    "no_signal": {
+      "message": "{appliance} has no signal for this action. Add an on, off, or power signal in the Nature Remo app."
+    },
+    "no_button": {
+      "message": "{appliance} has no button for this action in the Nature Remo app."
+    }
   }
 }

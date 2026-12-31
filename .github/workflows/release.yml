@@ -6,97 +6,55 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  package:
-    name: Package integration
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publish release
+    needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Verify manifest version matches release tag
         run: |
-          python - <<'PY'
-          import json
-          import os
-          import sys
+          version=$(jq -r .version custom_components/nature_remo/manifest.json)
+          if [ "v$version" != "$RELEASE_TAG" ]; then
+            echo "::error::manifest.json has version $version, but the tag is $RELEASE_TAG"
+            exit 1
+          fi
 
-          tag = os.environ['RELEASE_TAG'].removeprefix('v')
-          version = json.load(open('custom_components/nature_remo/manifest.json'))['version']
-          if version != tag:
-              sys.exit(f"custom_components/nature_remo/manifest.json version {version!r} does not match release tag {tag!r}")
-          PY
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 10
-
-      - name: GitHub Release
-        run: pnpm dlx changelogithub
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build HACS release zip
+      - name: Build integration zip
         run: |
           mkdir -p dist
           cd custom_components/nature_remo
           zip -r ../../dist/nature_remo.zip .
 
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          name: nature_remo
-          path: dist/nature_remo.zip
-          if-no-files-found: error
+          node-version: '24'
 
-      - name: Upload release asset
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs')
-            const path = require('path')
+      - name: Write release notes
+        run: npx --yes changelogithub@15.0.5 --output dist/notes.md
 
-            const assetPath = 'dist/nature_remo.zip'
-            const assetName = path.basename(assetPath)
-            const tag = process.env.RELEASE_TAG
-            const { owner, repo } = context.repo
-
-            const { data: release } = await github.rest.repos.getReleaseByTag({
-              owner,
-              repo,
-              tag,
-            })
-            const release_id = release.id
-
-            const { data: assets } = await github.rest.repos.listReleaseAssets({
-              owner,
-              repo,
-              release_id,
-            })
-            const existingAsset = assets.find((asset) => asset.name === assetName)
-            if (existingAsset) {
-              await github.rest.repos.deleteReleaseAsset({
-                owner,
-                repo,
-                asset_id: existingAsset.id,
-              })
-            }
-
-            await github.rest.repos.uploadReleaseAsset({
-              owner,
-              repo,
-              release_id,
-              name: assetName,
-              data: fs.readFileSync(assetPath),
-              headers: {
-                'content-type': 'application/zip',
-                'content-length': fs.statSync(assetPath).size,
-              },
-            })
+      - name: Publish release with the zip
+        run: |
+          prerelease=()
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" dist/nature_remo.zip \
+            --verify-tag --title "$RELEASE_TAG" --notes-file dist/notes.md "${prerelease[@]}"

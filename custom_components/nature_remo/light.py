@@ -7,14 +7,16 @@ from typing import Any
 
 from homeassistant.components.light import ColorMode, LightEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import NatureRemoConfigEntry
 from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
+from .exceptions import NatureRemoError
 from .models import Light, parse_light_state
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 1
 
 BUTTON_ON_PRIORITY = ("on", "on-favorite", "on-100", "onoff", "power")
 BUTTON_OFF_PRIORITY = ("off", "onoff", "power")
@@ -81,9 +83,7 @@ class NatureRemoLight(NatureRemoApplianceEntity[Light], LightEntity):
         """Post the first available light button from the candidate list."""
         button = next((name for name in candidates if name in self.appliance.buttons), None)
         if button is None:
-            raise HomeAssistantError(
-                f"No matching Nature Remo light button found for {self.appliance.nickname}"
-            )
+            raise NatureRemoError("no_button", appliance=self.appliance.nickname)
 
         _LOGGER.debug("Sending light button %s for %s", button, self.appliance.id)
         state = await self._async_command(

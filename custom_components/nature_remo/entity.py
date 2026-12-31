@@ -4,7 +4,6 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -12,6 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import NatureRemoConfigEntry, NatureRemoCoordinator
+from .exceptions import NatureRemoError
 from .models import Appliance, NatureRemoData, RemoDevice
 
 
@@ -85,9 +85,7 @@ class NatureRemoApplianceEntity[ApplianceT: Appliance](CoordinatorEntity[NatureR
         try:
             return parse(response)
         except (AttributeError, KeyError, TypeError, ValueError) as err:
-            raise HomeAssistantError(
-                f"Nature Remo sent an unexpected response for {self.appliance.nickname}"
-            ) from err
+            raise NatureRemoError("unexpected_response") from err
 
     @callback
     def _handle_coordinator_update(self) -> None:

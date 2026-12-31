@@ -7,15 +7,17 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .coordinator import NatureRemoConfigEntry
 from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
+from .exceptions import NatureRemoError
 from .models import InfraredAppliance
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 1
 
 SIGNAL_IMAGE_ON = "ico_on"
 SIGNAL_IMAGE_OFF = "ico_off"
@@ -84,6 +86,4 @@ class NatureRemoSwitch(NatureRemoApplianceEntity[InfraredAppliance], SwitchEntit
                     await self.coordinator.api.post(f"/signals/{signal.id}/send", {})
                     return
 
-        raise HomeAssistantError(
-            f"No matching Nature Remo IR signal found for {self.appliance.nickname}"
-        )
+        raise NatureRemoError("no_signal", appliance=self.appliance.nickname)

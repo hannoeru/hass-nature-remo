@@ -1,6 +1,7 @@
 """Tests for integration translation files."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -9,13 +10,14 @@ REQUIRED_TRANSLATIONS = {"en.json", "ja.json", "zh-Hant.json"}
 
 
 def _flatten_keys(data: dict[str, Any], prefix: str = "") -> set[str]:
+    """Return the path of every text, with the placeholders that it uses."""
     keys: set[str] = set()
     for key, value in data.items():
         path = f"{prefix}.{key}" if prefix else key
         if isinstance(value, dict):
             keys.update(_flatten_keys(value, path))
         else:
-            keys.add(path)
+            keys.add(" ".join([path, *sorted(re.findall(r"{\w+}", value))]))
     return keys
 
 
