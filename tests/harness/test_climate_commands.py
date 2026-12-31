@@ -174,6 +174,31 @@ async def test_controls_follow_the_current_mode(hass: HomeAssistant, aioclient_m
     assert state.attributes["supported_features"] == always
 
 
+async def test_horizontal_swing(hass: HomeAssistant, aioclient_mock) -> None:
+    """The horizontal direction has its own control, next to the vertical one."""
+    cool = {**CELSIUS_MODES["cool"], "dirh": ["", "left", "swing"]}
+    state = await _setup(
+        hass,
+        aioclient_mock,
+        modes={**CELSIUS_MODES, "cool": cool},
+        settings={"dir": "1", "dirh": "left"},
+    )
+    assert state.attributes["supported_features"] & ClimateEntityFeature.SWING_HORIZONTAL_MODE
+    assert state.attributes["swing_horizontal_modes"] == ["", "left", "swing"]
+    assert state.attributes["swing_horizontal_mode"] == "left"
+    assert state.attributes["swing_mode"] == "1"
+
+    aioclient_mock.clear_requests()
+    settings = {"mode": "cool", "temp": "26", "vol": "auto", "dir": "1", "dirh": "swing"}
+    aioclient_mock.post(SETTINGS_URL, json={**settings, "button": ""})
+    await _call(hass, "set_swing_horizontal_mode", swing_horizontal_mode="swing")
+
+    assert _posts(aioclient_mock) == [{"air_direction_h": "swing"}]
+    state = _climate(hass)
+    assert state.attributes["swing_horizontal_mode"] == "swing"
+    assert state.attributes["swing_mode"] == "1"
+
+
 async def test_fahrenheit_air_conditioner(hass: HomeAssistant, aioclient_mock) -> None:
     """An air conditioner that works in Fahrenheit is read and controlled in Fahrenheit."""
     hass.config.units = US_CUSTOMARY_SYSTEM

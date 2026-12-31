@@ -29,7 +29,9 @@ MODE_REMO_TO_HA: dict[str, HVACMode] = {
 }
 MODE_HA_TO_REMO = {ha_mode: remo_mode for remo_mode, ha_mode in MODE_REMO_TO_HA.items()}
 BUTTON_POWER_OFF = "power-off"
-NO_OPTIONS = AirConditionerMode(temperatures=(), fan_modes=(), swing_modes=())
+NO_OPTIONS = AirConditionerMode(
+    temperatures=(), fan_modes=(), swing_modes=(), horizontal_swing_modes=()
+)
 
 
 async def async_setup_entry(
@@ -86,6 +88,8 @@ class NatureRemoAC(NatureRemoApplianceEntity[AirConditioner], ClimateEntity):
             features |= ClimateEntityFeature.FAN_MODE
         if self._mode.swing_modes:
             features |= ClimateEntityFeature.SWING_MODE
+        if self._mode.horizontal_swing_modes:
+            features |= ClimateEntityFeature.SWING_HORIZONTAL_MODE
         return features
 
     @property
@@ -165,6 +169,16 @@ class NatureRemoAC(NatureRemoApplianceEntity[AirConditioner], ClimateEntity):
         return list(self._mode.swing_modes)
 
     @property
+    def swing_horizontal_mode(self) -> str | None:
+        """Return the horizontal swing setting."""
+        return self.appliance.settings.horizontal_swing_mode
+
+    @property
+    def swing_horizontal_modes(self) -> list[str]:
+        """Return the horizontal swing modes of the current mode."""
+        return list(self._mode.horizontal_swing_modes)
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the target temperature that each mode returns to."""
         return {"previous_target_temperature": self._last_target_temperature}
@@ -221,6 +235,10 @@ class NatureRemoAC(NatureRemoApplianceEntity[AirConditioner], ClimateEntity):
     async def async_set_swing_mode(self, swing_mode: str) -> None:
         """Set the swing mode."""
         await self._post({"air_direction": swing_mode})
+
+    async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
+        """Set the horizontal swing mode."""
+        await self._post({"air_direction_h": swing_horizontal_mode})
 
     async def _post(self, data: dict[str, str]) -> None:
         """Send settings, and apply the settings in the response."""

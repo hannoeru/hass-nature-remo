@@ -30,7 +30,7 @@ This repository is a fork of [yutoyazaki/hass-nature-remo](https://github.com/yu
 - Set HVAC mode, such as cool, heat/warm, dry, fan/blow, and auto
 - Set target temperature
 - Set fan mode
-- Set swing mode
+- Set swing mode, and horizontal swing mode when the air conditioner has one
 - Show current temperature from the associated Nature Remo device
 - Remember previous target temperatures when switching modes back and forth
 
