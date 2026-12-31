@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import NatureRemoAPI
+from .api import NatureRemoAPI, NatureRemoRateLimitError
 from .const import DOMAIN, UPDATE_INTERVAL
 from .models import Appliance, NatureRemoData, parse_all, parse_appliance, parse_device
 
@@ -60,6 +60,8 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
             items = await self.api.get(path)
         except ConfigEntryAuthFailed:
             raise
+        except NatureRemoRateLimitError as err:
+            raise UpdateFailed(str(err), retry_after=err.retry_after) from err
         except HomeAssistantError as err:
             raise UpdateFailed(f"Error communicating with Nature Remo API: {err}") from err
         if not isinstance(items, list):

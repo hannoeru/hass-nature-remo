@@ -62,6 +62,12 @@ For Nature Remo E and E Lite:
 - Light and TV support depends on the buttons exposed by Nature Remo's Cloud API for the appliance model
 - YAML configuration is supported only for backward-compatible import; new setups should use the Home Assistant UI
 
+## Polling and the rate limit
+
+The integration polls Nature Remo every 60 seconds with two requests. Nature Remo allows 30 requests in 5 minutes, so polling uses 10 of them. Commands and other apps on the same account use the rest.
+
+When Nature Remo reports that the limit is reached, the entities become unavailable until the limit resets. This takes at most 5 minutes.
+
 ## Home Assistant Energy Dashboard support
 
 This integration supports Home Assistant's [Energy Dashboard](https://www.home-assistant.io/docs/energy/).
