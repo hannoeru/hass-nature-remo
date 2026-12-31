@@ -4,25 +4,18 @@ import logging
 from typing import Any
 
 from homeassistant.components.climate import ClimateEntity
-from homeassistant.components.climate.const import ClimateEntityFeature, HVACMode
+from homeassistant.components.climate.const import ATTR_HVAC_MODE, ClimateEntityFeature, HVACMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util.unit_conversion import TemperatureConverter
 from propcache.api import cached_property
 
 from . import CONF_COOL_TEMP, CONF_HEAT_TEMP, DOMAIN, NatureRemoAPI, NatureRemoBase
 
 _LOGGER = logging.getLogger(__name__)
-
-SUPPORT_FLAGS = (
-    ClimateEntityFeature.TARGET_TEMPERATURE
-    | ClimateEntityFeature.FAN_MODE
-    | ClimateEntityFeature.SWING_MODE
-    | ClimateEntityFeature.TURN_ON
-    | ClimateEntityFeature.TURN_OFF
-)
 
 MODE_HA_TO_REMO = {
     HVACMode.AUTO: "auto",
@@ -66,7 +59,6 @@ async def async_setup_entry(
 class NatureRemoAC(NatureRemoBase, ClimateEntity):
     """Implementation of a Nature Remo E sensor."""
 
-    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _enable_turn_on_off_backwards_compatibility = False
 
     def __init__(
@@ -83,19 +75,32 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
             HVACMode.HEAT: config[CONF_HEAT_TEMP],
         }
         self._modes = appliance["aircon"]["range"]["modes"]
+        self._attr_native_temperature_unit = (
+            UnitOfTemperature.FAHRENHEIT
+            if appliance["aircon"].get("tempUnit") == "f"
+            else UnitOfTemperature.CELSIUS
+        )
         self._hvac_mode: HVACMode | None = None
         self._current_temperature: float | None = None
         self._target_temperature: float | None = None
         self._remo_mode: str | None = None
         self._fan_mode: str | None = None
         self._swing_mode: str | None = None
-        self._last_target_temperature: dict[str, float | None] = {v: None for v in MODE_REMO_TO_HA}
-        self._update(appliance["settings"], appliance.get("device"))
+        self._last_target_temperature: dict[str, str | None] = {v: None for v in MODE_REMO_TO_HA}
+        self._update(appliance["settings"], self._remo_device())
 
-    @cached_property
+    @property
     def supported_features(self) -> ClimateEntityFeature:
-        """Return the list of supported features."""
-        return SUPPORT_FLAGS
+        """Return the features that the current mode has options for."""
+        features = ClimateEntityFeature.TURN_ON | ClimateEntityFeature.TURN_OFF
+        mode = self._modes[self._remo_mode]
+        if any(mode["temp"]):
+            features |= ClimateEntityFeature.TARGET_TEMPERATURE
+        if any(mode["vol"]):
+            features |= ClimateEntityFeature.FAN_MODE
+        if any(mode["dir"]):
+            features |= ClimateEntityFeature.SWING_MODE
+        return features
 
     @property
     def native_current_temperature(self) -> float | None:
@@ -106,16 +111,16 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
     def min_temp(self) -> float:
         """Return the minimum temperature."""
         temp_range = self._current_mode_temp_range()
-        if len(temp_range) == 0:
-            return 0
+        if not temp_range:
+            return super().min_temp
         return min(temp_range)
 
     @property
     def max_temp(self) -> float:
         """Return the maximum temperature."""
         temp_range = self._current_mode_temp_range()
-        if len(temp_range) == 0:
-            return 0
+        if not temp_range:
+            return super().max_temp
         return max(temp_range)
 
     @property
@@ -192,11 +197,17 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         target_temp = kwargs.get(ATTR_TEMPERATURE)
         if target_temp is None:
             return
-        if target_temp.is_integer():
-            # has to cast to whole number otherwise API will return an error
-            target_temp = int(target_temp)
         _LOGGER.debug("Set temperature: %s", target_temp)
-        await self._post({"temperature": f"{target_temp}"})
+        hvac_mode = kwargs.get(ATTR_HVAC_MODE)
+        if hvac_mode is None:
+            await self._post(self._temperature_data(self._remo_mode, target_temp))
+            return
+        self._valid_mode_or_raise("hvac", hvac_mode, self.hvac_modes)
+        if hvac_mode == HVACMode.OFF:
+            await self.async_turn_off()
+            return
+        mode = MODE_HA_TO_REMO[hvac_mode]
+        await self._post({"operation_mode": mode, **self._temperature_data(mode, target_temp)})
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target hvac mode."""
@@ -204,14 +215,15 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         mode = MODE_HA_TO_REMO[hvac_mode]
         if mode == MODE_HA_TO_REMO[HVACMode.OFF]:
             await self._post({"button": mode})
-        else:
-            data: dict[str, Any] = {"operation_mode": mode}
-            last_temp = self._last_target_temperature.get(mode)
-            if last_temp is not None:
-                data["temperature"] = last_temp
-            elif self._default_temp.get(hvac_mode):
-                data["temperature"] = self._default_temp[hvac_mode]
-            await self._post(data)
+            return
+        data = {"operation_mode": mode}
+        last_temp = self._last_target_temperature.get(mode)
+        default_temp = self._default_temp.get(hvac_mode)
+        if last_temp is not None:
+            data["temperature"] = last_temp
+        elif default_temp is not None:
+            data |= self._temperature_data(mode, self._from_celsius(default_temp))
+        await self._post(data)
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new target fan mode."""
@@ -242,7 +254,9 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
 
         if device is not None:
             try:
-                self._current_temperature = float(device["newest_events"]["te"]["val"])
+                self._current_temperature = self._from_celsius(
+                    float(device["newest_events"]["te"]["val"])
+                )
             except KeyError, TypeError, ValueError:
                 self._current_temperature = None
 
@@ -253,14 +267,29 @@ class NatureRemoAC(NatureRemoBase, ClimateEntity):
         if appliance is None:
             self.async_write_ha_state()
             return
-        device = (self.coordinator.data.get("devices") or {}).get(self._device["id"])
-        self._update(appliance["settings"], device)
+        self._update(appliance["settings"], self._remo_device())
         self.async_write_ha_state()
 
     async def _post(self, data: dict[str, Any]) -> None:
         response = await self._api.post(f"/appliances/{self._appliance_id}/aircon_settings", data)
         self._update(response)
         self.async_write_ha_state()
+
+    def _remo_device(self) -> dict[str, Any] | None:
+        """Return the Remo with its sensor readings, which the appliance payload omits."""
+        return (self.coordinator.data.get("devices") or {}).get(self._device["id"])
+
+    def _from_celsius(self, temperature: float) -> float:
+        return TemperatureConverter.convert(
+            temperature, UnitOfTemperature.CELSIUS, self.native_temperature_unit
+        )
+
+    def _temperature_data(self, mode: str | None, temperature: float) -> dict[str, str]:
+        """Return the nearest temperature the mode accepts, as Nature Remo writes it."""
+        options = [option for option in self._modes[mode]["temp"] if option]
+        if not options:
+            return {}
+        return {"temperature": min(options, key=lambda option: abs(float(option) - temperature))}
 
     def _current_mode_temp_range(self) -> list[float]:
         temp_range = self._modes[self._remo_mode]["temp"]
