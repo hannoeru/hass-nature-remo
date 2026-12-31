@@ -90,6 +90,28 @@ async def test_failed_command_is_reported_and_not_repeated(
 
 
 @pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        ({"exc": TimeoutError()}, "Nature Remo did not answer in time"),
+        (
+            {"status": HTTPStatus.TOO_MANY_REQUESTS},
+            "Nature Remo received too many requests. Try again in 60 seconds",
+        ),
+    ],
+)
+async def test_failed_command_says_what_to_do(
+    cloud: Cloud, aioclient_mock, failure, message: str
+) -> None:
+    await cloud.setup()
+    aioclient_mock.post(AC_URL, **failure)
+
+    with pytest.raises(HomeAssistantError) as error:
+        await cloud.act("climate.set_fan_mode", AC, fan_mode="auto")
+
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
     ("failure", "requests"),
     [
         pytest.param({"exc": TimeoutError()}, 3, id="timeout"),

@@ -11,15 +11,17 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.components.media_player.const import MediaPlayerEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .coordinator import NatureRemoConfigEntry
 from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
+from .exceptions import NatureRemoError
 from .models import Television, parse_tv_input
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 1
 
 ASSUMED_STATES = (
     MediaPlayerState.IDLE,
@@ -156,9 +158,7 @@ class NatureRemoTV(NatureRemoApplianceEntity[Television], MediaPlayerEntity, Res
     async def _post_button(self, button: str) -> None:
         """Post a TV button command."""
         if button not in self.appliance.buttons:
-            raise HomeAssistantError(
-                f"Nature Remo TV button {button} is not available for {self.appliance.nickname}"
-            )
+            raise NatureRemoError("no_button", appliance=self.appliance.nickname)
 
         _LOGGER.debug("Sending TV button %s for %s", button, self.appliance.id)
         input_id = await self._async_command(

@@ -5,6 +5,7 @@ from aiohttp import ClientError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from custom_components.nature_remo.api import NatureRemoAPI
+from custom_components.nature_remo.exceptions import NatureRemoError
 from tests.harness.payloads import APPLIANCES_URL
 
 
@@ -38,7 +39,7 @@ async def test_requests_have_a_timeout(hass, monkeypatch: pytest.MonkeyPatch) ->
 
     monkeypatch.setattr(session, "request", request)
 
-    with pytest.raises(Exception, match="POST /signals/1/send failed"):
+    with pytest.raises(NatureRemoError):
         await NatureRemoAPI("token", session).post("/signals/1/send", {})
 
     assert timeouts == [10]

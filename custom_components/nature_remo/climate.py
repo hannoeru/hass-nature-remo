@@ -18,6 +18,8 @@ from .models import AirConditioner, AirConditionerMode, parse_ac_settings
 
 _LOGGER = logging.getLogger(__name__)
 
+PARALLEL_UPDATES = 1
+
 MODE_REMO_TO_HA: dict[str, HVACMode] = {
     "auto": HVACMode.AUTO,
     "blow": HVACMode.FAN_ONLY,

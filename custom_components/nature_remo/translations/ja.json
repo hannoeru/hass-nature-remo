@@ -47,5 +47,28 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "アクセストークンが拒否されました。"
+    },
+    "rate_limited": {
+      "message": "Nature Remo へのリクエストが多すぎます。{seconds} 秒後にもう一度お試しください。"
+    },
+    "timeout": {
+      "message": "Nature Remo からの応答が時間内にありませんでした。"
+    },
+    "request_failed": {
+      "message": "Nature Remo へのリクエストに失敗しました: {error}"
+    },
+    "unexpected_response": {
+      "message": "Nature Remo から予期しない応答がありました。"
+    },
+    "no_signal": {
+      "message": "{appliance} にはこの操作の信号がありません。Nature Remo アプリでオン、オフ、または電源の信号を追加してください。"
+    },
+    "no_button": {
+      "message": "{appliance} には、この操作のボタンが Nature Remo アプリにありません。"
+    }
   }
 }

@@ -5,13 +5,13 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import NatureRemoAPI, NatureRemoRateLimitError
+from .api import NatureRemoAPI
 from .const import DOMAIN, UPDATE_INTERVAL
+from .exceptions import NatureRemoError, NatureRemoRateLimitError
 from .models import (
     Appliance,
     NatureRemoData,
@@ -43,6 +43,7 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
             update_interval=UPDATE_INTERVAL,
         )
         self.api = api
+        self.responses: dict[str, Any] = {}
         self._malformed: set[str] = set()
 
     async def _async_update_data(self) -> NatureRemoData:
@@ -68,15 +69,18 @@ class NatureRemoCoordinator(DataUpdateCoordinator[NatureRemoData]):
 
     async def _async_get_list(self, path: str) -> list[Any]:
         try:
-            items = await self.api.get(path)
-        except ConfigEntryAuthFailed:
-            raise
-        except NatureRemoRateLimitError as err:
-            raise UpdateFailed(str(err), retry_after=err.retry_after) from err
-        except HomeAssistantError as err:
-            raise UpdateFailed(f"Error communicating with Nature Remo API: {err}") from err
-        if not isinstance(items, list):
-            raise UpdateFailed(f"Nature Remo did not return a list for {path}")
+            items = self.responses[path] = await self.api.get(path)
+            if not isinstance(items, list):
+                raise NatureRemoError("unexpected_response")
+        except NatureRemoError as err:
+            raise UpdateFailed(
+                translation_domain=err.translation_domain,
+                translation_key=err.translation_key,
+                translation_placeholders=err.translation_placeholders,
+                retry_after=(
+                    err.retry_after if isinstance(err, NatureRemoRateLimitError) else None
+                ),
+            ) from err
         return items
 
     @callback
