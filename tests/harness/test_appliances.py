@@ -114,11 +114,11 @@ async def test_light_without_a_matching_button(cloud: Cloud) -> None:
         ("media_play", {}, "play", "playing"),
         ("media_pause", {}, "pause", "paused"),
         ("media_stop", {}, "stop", "idle"),
-        ("media_next_track", {}, "next", "off"),
-        ("media_previous_track", {}, "prev", "off"),
-        ("volume_up", {}, "vol-up", "off"),
-        ("volume_down", {}, "vol-down", "off"),
-        ("volume_mute", {"is_volume_muted": True}, "mute", "off"),
+        ("media_next_track", {}, "next", "unknown"),
+        ("media_previous_track", {}, "prev", "unknown"),
+        ("volume_up", {}, "vol-up", "unknown"),
+        ("volume_down", {}, "vol-down", "unknown"),
+        ("volume_mute", {"is_volume_muted": True}, "mute", "unknown"),
         ("turn_off", {}, "power", "off"),
     ],
 )
@@ -187,24 +187,3 @@ async def test_unexpected_command_response_is_an_error(cloud: Cloud) -> None:
         await cloud.act("climate.set_fan_mode", AC, fan_mode="auto")
 
     assert cloud.state(AC).state == "cool"
-
-
-@pytest.mark.parametrize(
-    ("appliance_id", "entity_id"),
-    [
-        ("appliance-ac", AC),
-        ("appliance-fan", SWITCH),
-        ("appliance-light", LIGHT),
-        ("appliance-tv", TV),
-        ("appliance-meter", "sensor.meter_nature_remo_meter_energy_consumed"),
-    ],
-)
-async def test_entity_is_unavailable_when_its_appliance_is_gone(
-    cloud: Cloud, appliance_id: str, entity_id: str
-) -> None:
-    await cloud.setup()
-    del cloud.appliances[appliance_id]
-
-    await cloud.poll()
-
-    assert cloud.state(entity_id).state == "unavailable"

@@ -1,6 +1,6 @@
 """Support for Nature Remo sensors and Nature Remo E smart meters."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
@@ -16,8 +16,12 @@ from .echonet import (
     EPC_MEASURED_INSTANTANEOUS_POWER,
     calculate_cumulative_energy,
 )
-from .entity import NatureRemoApplianceEntity, NatureRemoDeviceEntity
-from .models import RemoDevice, SmartMeter
+from .entity import (
+    NatureRemoApplianceEntity,
+    NatureRemoDeviceEntity,
+    async_add_discovered_entities,
+)
+from .models import NatureRemoData, RemoDevice, SmartMeter
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -76,6 +80,7 @@ ROOM_SENSORS = (
         event="te",
         name_suffix="Temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     RoomSensorDescription(
@@ -83,6 +88,7 @@ ROOM_SENSORS = (
         event="hu",
         name_suffix="Humidity",
         device_class=SensorDeviceClass.HUMIDITY,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,
     ),
     RoomSensorDescription(
@@ -90,6 +96,7 @@ ROOM_SENSORS = (
         event="il",
         name_suffix="Illuminance",
         device_class=SensorDeviceClass.ILLUMINANCE,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=LIGHT_LUX,
     ),
 )
@@ -102,22 +109,25 @@ async def async_setup_entry(
 ) -> None:
     """Set up the smart meter and room sensors."""
     coordinator = entry.runtime_data
-    entities: list[SensorEntity] = []
-    for appliance in coordinator.data.appliances.values():
+    async_add_discovered_entities(
+        entry, async_add_entities, lambda data: _create_sensors(coordinator, data)
+    )
+
+
+def _create_sensors(
+    coordinator: NatureRemoCoordinator, data: NatureRemoData
+) -> Iterator[SensorEntity]:
+    """Return a sensor for every reading in the data."""
+    for appliance in data.appliances.values():
         if isinstance(appliance, SmartMeter):
-            entities.append(NatureRemoMeterSensor(coordinator, appliance, POWER_SENSOR))
-            entities.extend(
-                NatureRemoEnergySensor(coordinator, appliance, description)
-                for description in ENERGY_SENSORS
-                if description.epc in appliance.properties
-            )
-    for device in coordinator.data.devices.values():
-        entities.extend(
-            NatureRemoRoomSensor(coordinator, device, description)
-            for description in ROOM_SENSORS
-            if description.event in device.readings
-        )
-    async_add_entities(entities)
+            yield NatureRemoMeterSensor(coordinator, appliance, POWER_SENSOR)
+            for energy in ENERGY_SENSORS:
+                if energy.epc in appliance.properties:
+                    yield NatureRemoEnergySensor(coordinator, appliance, energy)
+    for device in data.devices.values():
+        for reading in ROOM_SENSORS:
+            if reading.event in device.readings:
+                yield NatureRemoRoomSensor(coordinator, device, reading)
 
 
 class NatureRemoMeterSensor(NatureRemoApplianceEntity[SmartMeter], SensorEntity):

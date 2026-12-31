@@ -58,6 +58,7 @@ For Nature Remo E and E Lite:
 ## Known limitations
 
 - IR-based appliances use **assumed state** because Nature Remo sends infrared commands and may not know the real device state
+- Most TV remotes have one power button that toggles. **Turn on** and **Turn off** both send it, so they do the wrong thing when Home Assistant assumes the wrong state. The state is unknown until the first command, and Home Assistant restores it after a restart
 - Switch support depends on registered signal icons in the Nature Remo app (`ico_on`, `ico_off`, or `ico_io`)
 - Light and TV support depends on the buttons exposed by Nature Remo's Cloud API for the appliance model
 - YAML configuration is supported only for backward-compatible import; new setups should use the Home Assistant UI
@@ -67,6 +68,10 @@ For Nature Remo E and E Lite:
 The integration polls Nature Remo every 60 seconds with two requests. Nature Remo allows 30 requests in 5 minutes, so polling uses 10 of them. Commands and other apps on the same account use the rest.
 
 When Nature Remo reports that the limit is reached, the entities become unavailable until the limit resets. This takes at most 5 minutes.
+
+## Added and removed appliances
+
+An appliance or Nature Remo that you add in the Nature Remo app appears after the next poll. One that you delete there is removed from Home Assistant. If it comes back, Home Assistant restores its entity ID, name, and area.
 
 ## Home Assistant Energy Dashboard support
 

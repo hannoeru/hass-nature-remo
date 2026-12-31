@@ -13,12 +13,20 @@ from homeassistant.components.media_player.const import MediaPlayerEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from .coordinator import NatureRemoConfigEntry
-from .entity import NatureRemoApplianceEntity
+from .entity import NatureRemoApplianceEntity, async_add_discovered_entities
 from .models import Television, parse_tv_input
 
 _LOGGER = logging.getLogger(__name__)
+
+ASSUMED_STATES = (
+    MediaPlayerState.IDLE,
+    MediaPlayerState.OFF,
+    MediaPlayerState.PAUSED,
+    MediaPlayerState.PLAYING,
+)
 
 INPUT_TO_SOURCE = {
     "t": "terrestrial",
@@ -35,19 +43,30 @@ async def async_setup_entry(
 ) -> None:
     """Set up Nature Remo TV appliances."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        NatureRemoTV(coordinator, appliance)
-        for appliance in coordinator.data.appliances.values()
-        if isinstance(appliance, Television)
+    async_add_discovered_entities(
+        entry,
+        async_add_entities,
+        lambda data: (
+            NatureRemoTV(coordinator, appliance)
+            for appliance in data.appliances.values()
+            if isinstance(appliance, Television)
+        ),
     )
 
 
-class NatureRemoTV(NatureRemoApplianceEntity[Television], MediaPlayerEntity):
+class NatureRemoTV(NatureRemoApplianceEntity[Television], MediaPlayerEntity, RestoreEntity):
     """Representation of a Nature Remo TV appliance."""
 
     _attr_assumed_state = True
     _attr_device_class = MediaPlayerDeviceClass.TV
-    _attr_state = MediaPlayerState.OFF
+    _attr_state: MediaPlayerState | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the assumed state from the previous run."""
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        if last_state is not None and last_state.state in ASSUMED_STATES:
+            self._attr_state = MediaPlayerState(last_state.state)
 
     @property
     def source(self) -> str | None:
@@ -72,7 +91,7 @@ class NatureRemoTV(NatureRemoApplianceEntity[Television], MediaPlayerEntity):
     async def async_turn_on(self) -> None:
         """Turn on the TV using the power button."""
         await self._post_button("power")
-        if self._attr_state == MediaPlayerState.OFF:
+        if self._attr_state in (None, MediaPlayerState.OFF):
             self._attr_state = MediaPlayerState.IDLE
         self.async_write_ha_state()
 

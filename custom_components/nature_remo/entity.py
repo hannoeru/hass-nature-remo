@@ -1,16 +1,18 @@
 """Base entities for the Nature Remo integration."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import NatureRemoCoordinator
-from .models import Appliance, RemoDevice
+from .coordinator import NatureRemoConfigEntry, NatureRemoCoordinator
+from .models import Appliance, NatureRemoData, RemoDevice
 
 
 def _device_info(device: RemoDevice) -> DeviceInfo:
@@ -25,6 +27,32 @@ def _device_info(device: RemoDevice) -> DeviceInfo:
         serial_number=device.serial_number,
         sw_version=device.firmware_version or "Unknown Version",
     )
+
+
+@callback
+def async_add_discovered_entities(
+    entry: NatureRemoConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    create_entities: Callable[[NatureRemoData], Iterable[Entity]],
+) -> None:
+    """Add the entities of the current data, and the new ones after each poll."""
+    coordinator = entry.runtime_data
+    known: set[str | None] = set()
+
+    @callback
+    def add_new_entities() -> None:
+        known.difference_update(
+            [unique_id for unique_id in known if not coordinator.data.has_source_of(str(unique_id))]
+        )
+        new = [
+            entity for entity in create_entities(coordinator.data) if entity.unique_id not in known
+        ]
+        if new:
+            known.update(entity.unique_id for entity in new)
+            async_add_entities(new)
+
+    add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_entities))
 
 
 class NatureRemoApplianceEntity[ApplianceT: Appliance](CoordinatorEntity[NatureRemoCoordinator]):

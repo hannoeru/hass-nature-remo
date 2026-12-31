@@ -49,6 +49,12 @@ async def test_sensors_have_the_metadata_that_statistics_need(cloud: Cloud) -> N
     assert (energy["device_class"], energy["state_class"]) == ("energy", "total_increasing")
     power = cloud.state("sensor.meter_nature_remo_meter_power").attributes
     assert (power["device_class"], power["state_class"]) == ("power", "measurement")
+    for room_sensor in ("temperature", "humidity", "illuminance"):
+        attributes = cloud.state(f"sensor.hall_nature_remo_hall_{room_sensor}").attributes
+        assert (attributes["device_class"], attributes["state_class"]) == (
+            room_sensor,
+            "measurement",
+        )
 
 
 async def test_room_sensor_follows_the_device(cloud: Cloud) -> None:
@@ -58,9 +64,9 @@ async def test_room_sensor_follows_the_device(cloud: Cloud) -> None:
     await cloud.poll()
     assert cloud.state(TEMPERATURE).state == "22.5"
 
-    cloud.devices.remove(hall)
+    del hall["newest_events"]["te"]
     await cloud.poll()
-    assert cloud.state(TEMPERATURE).state == "unavailable"
+    assert cloud.state(TEMPERATURE).state == "unknown"
 
 
 async def test_unique_ids_stay_the_same(hass, cloud: Cloud) -> None:

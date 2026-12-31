@@ -115,10 +115,21 @@ class Television(Appliance):
 
 @dataclass(frozen=True, kw_only=True)
 class NatureRemoData:
-    """Everything one poll returns, by ID."""
+    """Everything one poll returns, by ID.
+
+    The IDs include the items that were skipped. They are None when an item has
+    no ID, because then it is not known which items are gone.
+    """
 
     appliances: dict[str, Appliance]
     devices: dict[str, RemoDevice]
+    ids: frozenset[str] | None
+
+    def has_source_of(self, unique_id: str) -> bool:
+        """Return whether the account still has the item that a registry ID belongs to."""
+        return self.ids is None or any(
+            unique_id == item_id or unique_id.startswith(f"{item_id}-") for item_id in self.ids
+        )
 
 
 def parse_account(raw: Any) -> Account:
@@ -215,6 +226,18 @@ def parse_light_state(raw: Any) -> LightState:
 def parse_tv_input(raw: Any) -> str | None:
     """Parse the TV input from an appliance or a command response."""
     return raw.get("input") or None
+
+
+def find_ids(raw_items: Iterable[Any]) -> frozenset[str] | None:
+    """Return the ID of every item and of its device, or None when an item has no ID."""
+    ids: set[str] = set()
+    for raw in raw_items:
+        if not isinstance(raw, dict) or not raw.get("id"):
+            return None
+        ids.add(raw["id"])
+        if isinstance(device := raw.get("device"), dict) and device.get("id"):
+            ids.add(device["id"])
+    return frozenset(ids)
 
 
 def parse_all[T: (Appliance, RemoDevice)](
