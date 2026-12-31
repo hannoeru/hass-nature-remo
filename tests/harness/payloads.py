@@ -31,6 +31,11 @@ def remo_device(
     }
 
 
+def _device_core(device: dict[str, Any]) -> dict[str, Any]:
+    """Return the device as an appliance embeds it, without sensor events."""
+    return {key: value for key, value in device.items() if key != "newest_events"}
+
+
 def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return one appliance of each supported type plus a sensor-only device."""
     living = remo_device(
@@ -43,7 +48,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "id": "appliance-ac",
             "nickname": "Living AC",
             "type": "AC",
-            "device": living,
+            "device": _device_core(living),
             "settings": {
                 "mode": "cool",
                 "temp": "26",
@@ -55,7 +60,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
                 "range": {
                     "modes": {
                         "cool": {
-                            "temp": ["18", "26", "28"],
+                            "temp": [str(degrees) for degrees in range(18, 29)],
                             "vol": ["auto"],
                             "dir": ["auto"],
                         }
@@ -67,7 +72,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "id": "appliance-meter",
             "nickname": "Meter",
             "type": "EL_SMART_METER",
-            "device": meter,
+            "device": _device_core(meter),
             "smart_meter": {
                 "echonetlite_properties": [
                     {"epc": 231, "val": 450},
@@ -81,7 +86,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "id": "appliance-fan",
             "nickname": "Fan",
             "type": "IR",
-            "device": living,
+            "device": _device_core(living),
             "signals": [
                 {"id": "signal-on", "name": "On", "image": "ico_on"},
                 {"id": "signal-off", "name": "Off", "image": "ico_off"},
@@ -91,7 +96,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "id": "appliance-light",
             "nickname": "Ceiling",
             "type": "LIGHT",
-            "device": living,
+            "device": _device_core(living),
             "light": {
                 "buttons": [
                     {"name": "on", "image": "ico_on", "label": "Light_on"},
@@ -104,7 +109,7 @@ def sample_appliances_and_devices() -> tuple[list[dict[str, Any]], list[dict[str
             "id": "appliance-tv",
             "nickname": "TV",
             "type": "TV",
-            "device": living,
+            "device": _device_core(living),
             "tv": {
                 "buttons": [
                     {"name": "power", "image": "ico_io", "label": "TV_power"},
